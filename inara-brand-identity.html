@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inara — Brand Identity System 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFF8F0;
+    font-family: 'Nunito Sans', sans-serif;
+    color: #2d2d3a;
+    padding: 48px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* PRINT */
+  @media print {
+    body { padding: 24px; }
+    .no-print { display: none; }
+    section { page-break-inside: avoid; }
+  }
+
+  /* HEADER */
+  .doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 32px;
+    border-bottom: 1.5px solid #ede8e0;
+    margin-bottom: 48px;
+  }
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .bulb-wrap {
+    position: relative;
+    width: 52px;
+    height: 64px;
+  }
+  .doc-header h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #2d2d3a;
+  }
+  .doc-header p {
+    font-size: 12px;
+    color: #a0a0b0;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .doc-meta {
+    text-align: right;
+    font-size: 13px;
+    color: #a0a0b0;
+    line-height: 1.8;
+  }
+  .doc-meta strong { color: #2d2d3a; font-weight: 600; }
+
+  /* SECTION */
+  section {
+    margin-bottom: 56px;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #FF8A70;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ede8e0;
+  }
+
+  /* BRAND BASICS */
+  .basics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: #ede8e0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .basic-cell {
+    background: #FFF8F0;
+    padding: 24px;
+  }
+  .cell-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a0a0b0;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .cell-value {
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #2d2d3a;
+    line-height: 1.2;
+  }
+  .cell-value.small { font-size: 15px; font-weight: 600; }
+  .cell-value.coral { color: #FF8A70; font-size: 15px; }
+  .cell-sub {
+    font-size: 12px;
+    color: #a0a0b0;
+    margin-top: 4px;
+  }
+
+  /* LOGO */
+  .logo-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .logo-card {
+    border-radius: 20px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    min-height: 200px;
+  }
+  .logo-card.light { background: #FFF8F0; border: 1px solid #ede8e0; }
+  .logo-card.dark { background: #2d2d3a; }
+  .logo-lockup {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-wordmark {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 40px;
+    letter-spacing: -1px;
+  }
+  .logo-wordmark.on-light { color: #2d2d3a; }
+  .logo-wordmark.on-dark { color: #FFF8F0; }
+  .logo-tagline {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .logo-tagline.on-light { color: #a0a0b0; }
+  .logo-tagline.on-dark { color: #a0a0b0; }
+  .logo-card-label {
+    font-size: 11px;
+    color: #a0a0b0;
+    letter-spacing: 1px;
+  }
+
+  /* SVG BULB */
+  .bulb-svg { display: block; }
+
+  /* COLORS */
+  .color-row-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a0a0b0;
+    font-weight: 600;
+    margin-bottom: 12px;
+    margin-top: 24px;
+  }
+  .color-row-label:first-child { margin-top: 0; }
+  .swatches {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    flex: 1;
+    min-width: 120px;
+  }
+  .swatch-block {
+    border-radius: 14px;
+    height: 90px;
+    margin-bottom: 10px;
+  }
+  .swatch-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2d2d3a;
+    margin-bottom: 2px;
+  }
+  .swatch-hex {
+    font-size: 12px;
+    color: #a0a0b0;
+    margin-bottom: 2px;
+    font-family: monospace;
+  }
+  .swatch-use {
+    font-size: 11px;
+    color: #a0a0b0;
+  }
+  .neutrals { display: flex; gap: 12px; flex-wrap: wrap; }
+  .neutral-swatch {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  /* TYPOGRAPHY */
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .type-card {
+    background: #FFF8F0;
+    border: 1px solid #ede8e0;
+    border-radius: 20px;
+    padding: 32px;
+  }
+  .type-use {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a0a0b0;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .type-specimen-1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: #2d2d3a;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+  .type-specimen-2 {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: #2d2d3a;
+    margin-bottom: 8px;
+  }
+  .type-sample {
+    font-size: 15px;
+    color: #FF8A70;
+    margin-bottom: 12px;
+  }
+  .type-sample-2 {
+    font-size: 15px;
+    color: #2d2d3a;
+    margin-bottom: 12px;
+  }
+  .type-desc {
+    font-size: 13px;
+    color: #a0a0b0;
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+  .type-weights {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .weight-pill {
+    background: rgba(255,138,112,0.1);
+    border: 1px solid rgba(255,138,112,0.2);
+    color: #FF8A70;
+    font-size: 11px;
+    padding: 3px 12px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+
+  /* DESIGN TOKENS */
+  .tokens-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .token-card {
+    background: #FFF8F0;
+    border: 1px solid #ede8e0;
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .token-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a0a0b0;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .token-demo {
+    margin-bottom: 14px;
+  }
+  .corner-demo {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .corner-pill {
+    background: rgba(255,138,112,0.15);
+    border: 1.5px solid #FF8A70;
+    width: 64px;
+    height: 32px;
+    border-radius: 100px;
+  }
+  .corner-card {
+    background: rgba(114,195,245,0.15);
+    border: 1.5px solid #72C3F5;
+    width: 64px;
+    height: 32px;
+    border-radius: 12px;
+  }
+  .token-desc {
+    font-size: 12px;
+    color: #a0a0b0;
+    line-height: 1.6;
+  }
+  .cta-demo {
+    background: #FF8A70;
+    color: #FFF8F0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 24px;
+    border-radius: 100px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .contrast-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .contrast-bar {
+    height: 12px;
+    border-radius: 100px;
+  }
+
+  /* FEEL */
+  .feel-tokens {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .feel-pill {
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* PLATFORM */
+  .platform-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .platform-card {
+    background: #FFF8F0;
+    border: 1px solid #ede8e0;
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .platform-card .plabel {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a0a0b0;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .platform-card .pval {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #2d2d3a;
+  }
+  .platform-card .psub {
+    font-size: 12px;
+    color: #a0a0b0;
+    margin-top: 4px;
+  }
+
+  /* FOOTER */
+  .doc-footer {
+    border-top: 1px solid #ede8e0;
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 48px;
+  }
+  .doc-footer p {
+    font-size: 12px;
+    color: #a0a0b0;
+  }
+
+  /* PRINT BUTTON */
+  .print-btn {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: #FF8A70;
+    color: #FFF8F0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 14px 28px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255,138,112,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(255,138,112,0.45);
+  }
+</style>
+</head>
+<body>
+
+<!-- PRINT BUTTON -->
+<button class="print-btn no-print" onclick="window.print()">Save as PDF ↓</button>
+
+<!-- HEADER -->
+<div class="doc-header">
+  <div class="logo-mark">
+    <svg class="bulb-svg" width="48" height="60" viewBox="0 0 48 60">
+      <!-- Bulb body -->
+      <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+      <!-- Base lines -->
+      <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="2" stroke-linecap="round"/>
+      <line x1="19" y1="60" x2="29" y2="60" stroke="#FF8A70" stroke-width="2" stroke-linecap="round"/>
+      <!-- Inner highlight -->
+      <circle cx="21" cy="27" r="5" fill="#FFF8F0" opacity="0.4"/>
+      <!-- Rays - B2 style varied lengths -->
+      <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="2" y1="30" x2="-6" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="46" y1="30" x2="54" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="8" y1="14" x2="3" y2="9" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+      <line x1="40" y1="14" x2="45" y2="9" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+      <line x1="8" y1="46" x2="3" y2="51" stroke="#FFD166" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="40" y1="46" x2="45" y2="51" stroke="#FFD166" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>inara</h1>
+      <p>Brand Identity System</p>
+    </div>
+  </div>
+  <div class="doc-meta">
+    <strong>playinara.com</strong><br/>
+    Version 1.0 — 2026<br/>
+    Confidential
+  </div>
+</div>
+
+<!-- 01 BRAND BASICS -->
+<section>
+  <div class="section-label">01 — Brand Basics</div>
+  <div class="basics-grid">
+    <div class="basic-cell">
+      <div class="cell-label">Name</div>
+      <div class="cell-value">Inara</div>
+      <div class="cell-sub">Light — Arabic origin</div>
+    </div>
+    <div class="basic-cell">
+      <div class="cell-label">Domain</div>
+      <div class="cell-value small">playinara.com</div>
+      <div class="cell-sub">Primary domain</div>
+    </div>
+    <div class="basic-cell">
+      <div class="cell-label">Tagline</div>
+      <div class="cell-value coral">Play together, anywhere.</div>
+      <div class="cell-sub">Primary tagline</div>
+    </div>
+    <div class="basic-cell">
+      <div class="cell-label">Meaning</div>
+      <div class="cell-value small">Light / إنارة</div>
+      <div class="cell-sub">Puts players in the spotlight</div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 LOGO -->
+<section>
+  <div class="section-label">02 — Logo</div>
+  <div class="logo-section">
+    <div class="logo-card light">
+      <div class="logo-lockup">
+        <svg width="52" height="64" viewBox="0 0 48 60">
+          <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+          <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="2" stroke-linecap="round"/>
+          <line x1="19" y1="60" x2="29" y2="60" stroke="#FF8A70" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="21" cy="27" r="5" fill="#FFF8F0" opacity="0.4"/>
+          <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="2" y1="30" x2="-6" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="46" y1="30" x2="54" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="8" y1="14" x2="3" y2="9" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+          <line x1="40" y1="14" x2="45" y2="9" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+          <line x1="8" y1="46" x2="3" y2="51" stroke="#FFD166" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="40" y1="46" x2="45" y2="51" stroke="#FFD166" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="logo-wordmark on-light">inara</div>
+          <div class="logo-tagline on-light">Play together, anywhere.</div>
+        </div>
+      </div>
+      <div class="logo-card-label">On light / cream backgrounds</div>
+    </div>
+    <div class="logo-card dark">
+      <div class="logo-lockup">
+        <svg width="52" height="64" viewBox="0 0 48 60">
+          <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+          <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="2" stroke-linecap="round"/>
+          <line x1="19" y1="60" x2="29" y2="60" stroke="#FF8A70" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="21" cy="27" r="5" fill="#2d2d3a" opacity="0.3"/>
+          <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="2" y1="30" x2="-6" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="46" y1="30" x2="54" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="8" y1="14" x2="3" y2="9" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+          <line x1="40" y1="14" x2="45" y2="9" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+          <line x1="8" y1="46" x2="3" y2="51" stroke="#FFD166" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="40" y1="46" x2="45" y2="51" stroke="#FFD166" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="logo-wordmark on-dark">inara</div>
+          <div class="logo-tagline on-dark">Play together, anywhere.</div>
+        </div>
+      </div>
+      <div class="logo-card-label" style="color:#a0a0b0;">On dark backgrounds</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 COLOR PALETTE -->
+<section>
+  <div class="section-label">03 — Color Palette</div>
+
+  <div class="color-row-label">Primary</div>
+  <div class="swatches">
+    <div class="swatch">
+      <div class="swatch-block" style="background:#FF8A70;"></div>
+      <div class="swatch-name">Coral</div>
+      <div class="swatch-hex">#FF8A70</div>
+      <div class="swatch-use">Buttons · CTAs · Links · Highlights</div>
+    </div>
+  </div>
+
+  <div class="color-row-label">Supporting</div>
+  <div class="swatches">
+    <div class="swatch">
+      <div class="swatch-block" style="background:#72C3F5;"></div>
+      <div class="swatch-name">Sky Blue</div>
+      <div class="swatch-hex">#72C3F5</div>
+      <div class="swatch-use">Info · Player UI · Accents</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-block" style="background:#7DE8C8;"></div>
+      <div class="swatch-name">Mint</div>
+      <div class="swatch-hex">#7DE8C8</div>
+      <div class="swatch-use">Correct answers · Success</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-block" style="background:#FFD166;"></div>
+      <div class="swatch-name">Sunshine</div>
+      <div class="swatch-hex">#FFD166</div>
+      <div class="swatch-use">Logo · Scores · Highlights</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-block" style="background:#C4A8FF;"></div>
+      <div class="swatch-name">Lavender</div>
+      <div class="swatch-hex">#C4A8FF</div>
+      <div class="swatch-use">Tags · Badges · Pro tier</div>
+    </div>
+  </div>
+
+  <div class="color-row-label">Neutrals</div>
+  <div class="swatches">
+    <div class="swatch">
+      <div class="swatch-block" style="background:#FFF8F0; border:1px solid #ede8e0;"></div>
+      <div class="swatch-name">Cream</div>
+      <div class="swatch-hex">#FFF8F0</div>
+      <div class="swatch-use">Page background</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-block" style="background:#2d2d3a;"></div>
+      <div class="swatch-name">Deep Navy</div>
+      <div class="swatch-hex">#2d2d3a</div>
+      <div class="swatch-use">Primary text · Dark bg</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-block" style="background:#a0a0b0;"></div>
+      <div class="swatch-name">Muted</div>
+      <div class="swatch-hex">#a0a0b0</div>
+      <div class="swatch-use">Secondary text · Labels</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-block" style="background:#ede8e0;"></div>
+      <div class="swatch-name">Border</div>
+      <div class="swatch-hex">#ede8e0</div>
+      <div class="swatch-use">Dividers · Card borders</div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 TYPOGRAPHY -->
+<section>
+  <div class="section-label">04 — Typography</div>
+  <div class="type-grid">
+    <div class="type-card">
+      <div class="type-use">Display · Headings · Scores · CTAs</div>
+      <div class="type-specimen-1">Nunito</div>
+      <div class="type-sample">Build. Play. Win.</div>
+      <div class="type-desc">Rounded, warm, playful. Used for all titles, game scores, button labels, and hero text.</div>
+      <div class="type-weights">
+        <span class="weight-pill">400</span>
+        <span class="weight-pill">600</span>
+        <span class="weight-pill">700</span>
+        <span class="weight-pill">800</span>
+      </div>
+    </div>
+    <div class="type-card">
+      <div class="type-use">Body · UI · Navigation · Labels</div>
+      <div class="type-specimen-2">Nunito Sans</div>
+      <div class="type-sample-2">Play together, anywhere.</div>
+      <div class="type-desc">Clean, readable, friendly. Used for all body copy, descriptions, nav links, and form labels.</div>
+      <div class="type-weights">
+        <span class="weight-pill">300</span>
+        <span class="weight-pill">400</span>
+        <span class="weight-pill">500</span>
+        <span class="weight-pill">600</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 DESIGN TOKENS -->
+<section>
+  <div class="section-label">05 — Design Tokens</div>
+  <div class="tokens-grid">
+    <div class="token-card">
+      <div class="token-label">Corners</div>
+      <div class="token-demo corner-demo">
+        <div class="corner-pill"></div>
+        <div class="corner-card"></div>
+      </div>
+      <div class="token-desc">Fully rounded on buttons and pills. Large radius (12–16px) on cards and inputs. No sharp corners anywhere.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-label">Primary Action</div>
+      <div class="token-demo">
+        <div class="cta-demo">Get started free</div>
+      </div>
+      <div class="token-desc">Coral #FF8A70 · Nunito 700 · Pill shape · Cream text. Hover: slight lift + deeper shadow.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-label">Contrast Philosophy</div>
+      <div class="token-demo contrast-demo">
+        <div class="contrast-bar" style="background:#FF8A70; width:100%;"></div>
+        <div class="contrast-bar" style="background:#72C3F5; width:80%;"></div>
+        <div class="contrast-bar" style="background:#FFD166; width:60%;"></div>
+        <div class="contrast-bar" style="background:#ede8e0; width:40%;"></div>
+      </div>
+      <div class="token-desc">No harsh black/white contrast. Warm cream background. Deep navy text — readable without aggression.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 FEEL -->
+<section>
+  <div class="section-label">06 — Feel</div>
+  <div class="feel-tokens">
+    <div class="feel-pill" style="background:rgba(255,138,112,0.12); color:#FF8A70; border:1px solid rgba(255,138,112,0.3);">Playful</div>
+    <div class="feel-pill" style="background:rgba(114,195,245,0.12); color:#4a9fd4; border:1px solid rgba(114,195,245,0.3);">Approachable</div>
+    <div class="feel-pill" style="background:rgba(125,232,200,0.12); color:#3ab894; border:1px solid rgba(125,232,200,0.3);">Energetic</div>
+    <div class="feel-pill" style="background:rgba(196,168,255,0.12); color:#9070d4; border:1px solid rgba(196,168,255,0.3);">Global</div>
+    <div class="feel-pill" style="background:rgba(255,209,102,0.12); color:#c4963a; border:1px solid rgba(255,209,102,0.3);">Joyful</div>
+    <div class="feel-pill" style="background:rgba(255,138,112,0.12); color:#FF8A70; border:1px solid rgba(255,138,112,0.3);">Soft on the eyes</div>
+    <div class="feel-pill" style="background:rgba(114,195,245,0.12); color:#4a9fd4; border:1px solid rgba(114,195,245,0.3);">Warm</div>
+    <div class="feel-pill" style="background:rgba(125,232,200,0.12); color:#3ab894; border:1px solid rgba(125,232,200,0.3);">Multilingual</div>
+  </div>
+</section>
+
+<!-- 07 PLATFORM -->
+<section>
+  <div class="section-label">07 — Platform</div>
+  <div class="platform-grid">
+    <div class="platform-card">
+      <div class="plabel">Positioning</div>
+      <div class="pval">Canva meets Jackbox</div>
+      <div class="psub">Build games. Play live. Win together.</div>
+    </div>
+    <div class="platform-card">
+      <div class="plabel">Audience</div>
+      <div class="pval">Everyone</div>
+      <div class="psub">B2C freemium · B2B licensing</div>
+    </div>
+    <div class="platform-card">
+      <div class="plabel">Key differentiator</div>
+      <div class="pval">Template marketplace</div>
+      <div class="psub">Creator economy built in from day one</div>
+    </div>
+    <div class="platform-card">
+      <div class="plabel">Game formats</div>
+      <div class="pval">5 formats v1</div>
+      <div class="psub">MCQ · T/F · Fill blank · Picture · Speed</div>
+    </div>
+    <div class="platform-card">
+      <div class="plabel">Player experience</div>
+      <div class="pval">Room code · Phone</div>
+      <div class="psub">No app download needed</div>
+    </div>
+    <div class="platform-card">
+      <div class="plabel">AI</div>
+      <div class="pval">Claude-powered</div>
+      <div class="psub">Instant question generation</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <p>© 2026 Inara · playinara.com</p>
+  <p>Brand Identity System v1.0 — Confidential</p>
+</div>
+
+</body>
+</html>

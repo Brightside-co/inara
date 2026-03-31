@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inara — Play Together, Anywhere.</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #FFF8F0;
+  --bg2: #FFF2E6;
+  --surface: #FFFFFF;
+  --border: #ede8e0;
+  --coral: #FF8A70;
+  --coral-light: rgba(255,138,112,0.12);
+  --coral-mid: rgba(255,138,112,0.25);
+  --sky: #72C3F5;
+  --sky-light: rgba(114,195,245,0.15);
+  --mint: #7DE8C8;
+  --mint-light: rgba(125,232,200,0.15);
+  --sunshine: #FFD166;
+  --sunshine-light: rgba(255,209,102,0.15);
+  --lavender: #C4A8FF;
+  --lavender-light: rgba(196,168,255,0.15);
+  --navy: #2d2d3a;
+  --muted: #a0a0b0;
+  --muted2: #c8c4be;
+  --font-display: 'Nunito', sans-serif;
+  --font-body: 'Nunito Sans', sans-serif;
+  --radius-pill: 100px;
+  --radius-card: 20px;
+  --radius-btn: 100px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--navy);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* CURSOR */
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--coral);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .18s, height .18s, background .2s;
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1.5px solid var(--coral);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  opacity: 0.45;
+  transition: width .2s, height .2s, opacity .2s;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 48px;
+  transition: background .3s, box-shadow .3s;
+}
+nav.scrolled {
+  background: rgba(255,248,240,0.92);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 var(--border);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--navy);
+  letter-spacing: -0.5px;
+}
+.nav-logo svg { display: block; }
+.nav-links {
+  display: flex; gap: 28px; list-style: none;
+}
+.nav-links a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--navy); }
+.nav-cta { display: flex; gap: 10px; }
+
+.btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 22px;
+  border-radius: var(--radius-btn);
+  border: none;
+  cursor: pointer;
+  transition: all .2s;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px solid var(--border);
+}
+.btn-ghost:hover { color: var(--navy); border-color: var(--muted2); }
+.btn-primary {
+  background: var(--coral);
+  color: #fff;
+}
+.btn-primary:hover { background: #ff7255; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255,138,112,0.35); }
+.btn-lg { font-size: 16px; padding: 14px 32px; }
+.btn-xl { font-size: 17px; padding: 16px 38px; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Soft blob backgrounds */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.55;
+}
+.blob-1 { width: 500px; height: 400px; background: #FFD166; top: -80px; right: -100px; opacity: 0.2; }
+.blob-2 { width: 400px; height: 400px; background: #FF8A70; bottom: 0; left: -100px; opacity: 0.15; }
+.blob-3 { width: 350px; height: 350px; background: #72C3F5; top: 30%; right: -80px; opacity: 0.12; }
+.blob-4 { width: 300px; height: 300px; background: #C4A8FF; bottom: 10%; left: 10%; opacity: 0.1; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 7px 18px 7px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 32px;
+  animation: fadeUp .5s ease both;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.badge-pulse {
+  width: 8px; height: 8px;
+  background: var(--mint);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(48px, 7.5vw, 88px);
+  line-height: 1.0;
+  letter-spacing: -2.5px;
+  margin-bottom: 24px;
+  animation: fadeUp .5s .08s ease both;
+  color: var(--navy);
+}
+.hero-title .highlight {
+  color: var(--coral);
+  position: relative;
+  display: inline-block;
+}
+.hero-title .highlight::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 5px;
+  background: var(--sunshine);
+  border-radius: 3px;
+  opacity: 0.6;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: lineIn .4s .7s ease forwards;
+}
+@keyframes lineIn { to { transform: scaleX(1); } }
+
+.hero-sub {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--muted);
+  max-width: 500px;
+  line-height: 1.7;
+  margin-bottom: 40px;
+  animation: fadeUp .5s .16s ease both;
+}
+
+.hero-actions {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  animation: fadeUp .5s .24s ease both;
+  margin-bottom: 56px;
+}
+
+.hero-proof {
+  display: flex; align-items: center; gap: 14px;
+  animation: fadeUp .5s .32s ease both;
+}
+.proof-avatars { display: flex; }
+.proof-avatars span {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid var(--bg);
+  margin-left: -9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.proof-avatars span:first-child { margin-left: 0; }
+.proof-text { font-size: 13px; color: var(--muted); font-weight: 400; }
+.proof-text strong { color: var(--navy); font-weight: 700; }
+
+/* FLOATING CARDS */
+.floaters {
+  position: absolute; inset: 0;
+  pointer-events: none; overflow: hidden;
+}
+.floater {
+  position: absolute;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 12px;
+  font-family: var(--font-body);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  animation: floatUp linear infinite;
+  opacity: 0;
+}
+.fl-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; font-weight: 600; }
+.fl-val { font-family: var(--font-display); font-weight: 800; color: var(--navy); font-size: 15px; }
+.fl-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--mint-light);
+  border: 1px solid rgba(125,232,200,0.3);
+  border-radius: 100px;
+  padding: 2px 10px;
+  font-size: 10px;
+  color: #3ab894;
+  margin-top: 5px;
+  font-weight: 600;
+}
+.f1 { left: 4%; top: 22%; animation-duration: 18s; animation-delay: 0s; }
+.f2 { right: 4%; top: 18%; animation-duration: 22s; animation-delay: -6s; }
+.f3 { left: 6%; bottom: 22%; animation-duration: 20s; animation-delay: -10s; }
+.f4 { right: 5%; bottom: 18%; animation-duration: 17s; animation-delay: -3s; }
+@keyframes floatUp {
+  0% { transform: translateY(20px); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(-24px); opacity: 0; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* LOGO MARK INLINE */
+.logo-bulb { display: inline-block; }
+
+/* SECTION WRAPPER */
+.section-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 96px 48px;
+}
+.section-divider { border-top: 1px solid var(--border); }
+
+.section-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--coral);
+  margin-bottom: 14px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(30px, 3.5vw, 48px);
+  letter-spacing: -1px;
+  line-height: 1.1;
+  color: var(--navy);
+  margin-bottom: 14px;
+}
+.section-sub {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--muted);
+  max-width: 460px;
+  line-height: 1.7;
+}
+
+/* HOW IT WORKS */
+.steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 52px;
+}
+.step-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 36px 28px;
+  transition: transform .2s, box-shadow .2s;
+  position: relative;
+  overflow: hidden;
+}
+.step-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.step-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.07); }
+.step-card:hover::before { opacity: 1; }
+.step-card.s1::before { background: var(--coral); }
+.step-card.s2::before { background: var(--sky); }
+.step-card.s3::before { background: var(--mint); }
+.step-num {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 56px;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 20px;
+  opacity: 0.08;
+  color: var(--navy);
+}
+.step-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+.step-card h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--navy);
+  margin-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+.step-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+/* FEATURES */
+.feat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 48px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 14px;
+}
+.feat {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.feat:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.06); border-color: var(--coral-mid); }
+.feat-a { grid-column: span 5; }
+.feat-b { grid-column: span 7; }
+.feat-c { grid-column: span 4; }
+.feat-d { grid-column: span 4; }
+.feat-e { grid-column: span 4; }
+.feat-f { grid-column: span 6; }
+.feat-g { grid-column: span 6; }
+.feat-icon {
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  margin-bottom: 18px;
+}
+.feat h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--navy);
+  margin-bottom: 8px;
+  letter-spacing: -0.2px;
+}
+.feat p { font-size: 13px; color: var(--muted); line-height: 1.65; font-weight: 400; }
+.feat-badge {
+  display: inline-block;
+  background: var(--coral-light);
+  border: 1px solid rgba(255,138,112,0.25);
+  color: var(--coral);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 3px 10px;
+  border-radius: 100px;
+  margin-top: 14px;
+}
+
+/* GAME PREVIEW */
+.preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-top: 52px;
+}
+.game-screen {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+}
+.screen-topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 18px;
+  display: flex; align-items: center; gap: 7px;
+}
+.screen-dot { width: 10px; height: 10px; border-radius: 50%; }
+.screen-body { padding: 28px; }
+.q-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.q-progress-wrap { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.q-progress-fill {
+  height: 100%; width: 65%; background: var(--coral);
+  border-radius: 3px;
+  animation: prog 8s linear infinite;
+}
+@keyframes prog { 0% { width: 100%; } 100% { width: 0%; } }
+.q-timer {
+  width: 42px; height: 42px;
+  background: var(--coral);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 17px;
+  color: #fff;
+}
+.q-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+.q-text {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+  margin-bottom: 22px;
+}
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.opt {
+  padding: 13px 15px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-display);
+  border: 1.5px solid transparent;
+}
+.opt-a { background: var(--lavender-light); border-color: rgba(196,168,255,0.35); color: #7b56d4; }
+.opt-b { background: var(--sky-light); border-color: rgba(114,195,245,0.35); color: #3a8fd4; }
+.opt-c { background: var(--mint-light); border-color: rgba(125,232,200,0.4); color: #2aa882; box-shadow: 0 0 0 3px rgba(125,232,200,0.15); }
+.opt-d { background: var(--sunshine-light); border-color: rgba(255,209,102,0.4); color: #b8860b; }
+
+.lb-card {
+  background: var(--bg2);
+  border-radius: 16px;
+  padding: 18px;
+  margin-top: 14px;
+}
+.lb-head { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
+.lb-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 500; }
+.lb-row:last-child { border-bottom: none; }
+.lb-rank { font-family: var(--font-display); font-weight: 900; font-size: 15px; width: 22px; }
+.rank-gold { color: #f0b020; }
+.rank-silver { color: #a0a0b0; }
+.rank-bronze { color: #cd7f32; }
+.lb-name { flex: 1; color: var(--navy); }
+.lb-pts { font-family: var(--font-display); font-weight: 800; color: var(--coral); }
+
+.preview-info h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  margin-bottom: 14px;
+  color: var(--navy);
+}
+.preview-info p { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 28px; }
+.preview-stats { display: flex; gap: 28px; }
+.pstat-val { font-family: var(--font-display); font-size: 30px; font-weight: 900; letter-spacing: -1px; color: var(--coral); }
+.pstat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* PRICING */
+.pricing-toggle-wrap {
+  display: flex; align-items: center; justify-content: center;
+  gap: 14px;
+  margin: 40px 0 48px;
+}
+.toggle-label { font-size: 14px; font-weight: 500; color: var(--muted); }
+.toggle-label.active { color: var(--navy); font-weight: 700; }
+.toggle-switch {
+  width: 52px; height: 28px;
+  background: var(--border);
+  border-radius: 100px;
+  position: relative;
+  cursor: none;
+  transition: background .2s;
+}
+.toggle-switch.on { background: var(--coral); }
+.toggle-knob {
+  width: 22px; height: 22px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px; left: 3px;
+  transition: transform .2s;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+.toggle-switch.on .toggle-knob { transform: translateX(24px); }
+.save-badge {
+  background: var(--mint-light);
+  border: 1px solid rgba(125,232,200,0.3);
+  color: #2aa882;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 100px;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.price-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 36px 30px;
+  transition: transform .2s, box-shadow .2s;
+  position: relative;
+  overflow: hidden;
+}
+.price-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.08); }
+.price-card.featured {
+  border-color: var(--coral);
+  background: linear-gradient(160deg, #fff9f7, var(--surface));
+}
+.price-card.featured::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--coral);
+  border-radius: 3px 3px 0 0;
+}
+.featured-chip {
+  position: absolute;
+  top: 18px; right: 18px;
+  background: var(--coral);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 4px 12px;
+  border-radius: 100px;
+}
+.price-tier { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+.price-amount { font-family: var(--font-display); font-weight: 900; font-size: 46px; letter-spacing: -2px; line-height: 1; color: var(--navy); margin-bottom: 4px; }
+.price-amount span { font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.price-period { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.price-original { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+.price-desc { font-size: 13px; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+.price-divider { height: 1px; background: var(--border); margin-bottom: 22px; }
+.price-feats { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px; }
+.price-feats li { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); }
+.chk {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--mint-light);
+  border: 1px solid rgba(125,232,200,0.35);
+  color: #2aa882;
+  font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.price-feats li.off .chk { background: var(--bg2); border-color: var(--border); color: var(--border); }
+.price-feats li.off { opacity: 0.45; }
+.btn-block { width: 100%; justify-content: center; }
+
+/* CTA */
+.cta-wrap {
+  background: var(--navy);
+  border-radius: 32px;
+  padding: 80px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin: 0 48px;
+}
+.cta-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+}
+.cta-blob-1 { width: 400px; height: 300px; background: rgba(255,138,112,0.15); top: -80px; left: -80px; }
+.cta-blob-2 { width: 300px; height: 300px; background: rgba(255,209,102,0.1); bottom: -60px; right: -60px; }
+.cta-wrap h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(32px, 4vw, 56px);
+  letter-spacing: -1.5px;
+  color: #fff;
+  margin-bottom: 16px;
+  position: relative;
+}
+.cta-wrap p { font-size: 17px; color: rgba(255,255,255,0.55); margin-bottom: 36px; position: relative; }
+.cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+.btn-white { background: #fff; color: var(--navy); font-family: var(--font-display); }
+.btn-white:hover { background: var(--bg); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255,255,255,0.2); }
+.btn-outline-white { background: transparent; border: 1.5px solid rgba(255,255,255,0.25); color: rgba(255,255,255,0.7); }
+.btn-outline-white:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
+
+/* FOOTER */
+footer {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 80px;
+}
+.footer-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--navy);
+  text-decoration: none;
+}
+.footer-links { display: flex; gap: 22px; list-style: none; flex-wrap: wrap; }
+.footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color .2s; }
+.footer-links a:hover { color: var(--navy); }
+.footer-copy { font-size: 12px; color: var(--muted2); }
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  nav { padding: 14px 24px; }
+  .nav-links { display: none; }
+  .section-wrap { padding: 64px 24px; }
+  .steps-row { grid-template-columns: 1fr; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .feat-a,.feat-b,.feat-c,.feat-d,.feat-e,.feat-f,.feat-g { grid-column: span 1; }
+  .preview-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .cta-wrap { margin: 0 16px; padding: 56px 28px; }
+  footer { flex-direction: column; text-align: center; }
+  .floater { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <svg width="28" height="34" viewBox="0 0 48 60" fill="none">
+      <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+      <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="3" stroke-linecap="round"/>
+      <line x1="19.5" y1="61" x2="28.5" y2="61" stroke="#FF8A70" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="21" cy="27" r="5" fill="#FFF8F0" fill-opacity="0.4"/>
+      <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+      <line x1="3" y1="30" x2="-4" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="45" y1="30" x2="52" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="9" y1="15" x2="4" y2="10" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="39" y1="15" x2="44" y2="10" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="9" y1="45" x2="4" y2="50" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+      <line x1="39" y1="45" x2="44" y2="50" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    inara
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="inara-templates.html">Templates</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="inara-login.html" class="btn btn-ghost">Log in</a>
+    <a href="inara-signup.html" class="btn btn-primary">Start free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+
+  <div class="floaters">
+    <div class="floater f1">
+      <div class="fl-label">Live players</div>
+      <div class="fl-val">2,847</div>
+      <div class="fl-tag">🟢 Right now</div>
+    </div>
+    <div class="floater f2">
+      <div class="fl-label">Room code</div>
+      <div class="fl-val" style="font-size:22px;letter-spacing:4px;">AX49</div>
+    </div>
+    <div class="floater f3">
+      <div class="fl-label">Question 4 of 10</div>
+      <div class="fl-val" style="font-size:13px;max-width:160px;line-height:1.4;">What year was the Eiffel Tower built?</div>
+    </div>
+    <div class="floater f4">
+      <div class="fl-label">🏆 Top score</div>
+      <div class="fl-val">9,400 pts</div>
+      <div class="fl-tag">Sarah K.</div>
+    </div>
+  </div>
+
+  <div class="hero-badge">
+    <span class="badge-pulse"></span>
+    The game platform for everyone
+  </div>
+
+  <h1 class="hero-title">
+    Build games.<br/>
+    Play live.<br/>
+    <span class="highlight">Win together.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Create stunning trivia experiences in minutes. Share a room code. Players join on any phone — no app needed.
+  </p>
+
+  <div class="hero-actions">
+    <a href="inara-signup.html" class="btn btn-primary btn-xl">Start building free →</a>
+    <a href="inara-login.html" class="btn btn-ghost btn-lg">Join a game</a>
+  </div>
+
+  <div class="hero-proof">
+    <div class="proof-avatars">
+      <span>😄</span><span>🎮</span><span>🏫</span><span>🎯</span><span>🌍</span>
+    </div>
+    <p class="proof-text"><strong>12,000+</strong> creators already building</p>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section-wrap section-divider" id="how">
+  <div class="reveal">
+    <div class="section-eyebrow">How it works</div>
+    <h2 class="section-title">From idea to live game<br/>in under 5 minutes</h2>
+  </div>
+  <div class="steps-row reveal">
+    <div class="step-card s1">
+      <div class="step-num">01</div>
+      <div class="step-icon" style="background:var(--coral-light);">🎨</div>
+      <h3>Build your game</h3>
+      <p>Pick a template or start from scratch. Add questions, choose game types — multiple choice, true/false, fill in the blank. AI generates questions for any topic instantly.</p>
+    </div>
+    <div class="step-card s2">
+      <div class="step-num">02</div>
+      <div class="step-icon" style="background:var(--sky-light);">📱</div>
+      <h3>Share the room code</h3>
+      <p>Hit launch and get a unique room code. Players join from any phone or laptop — no app download, no account. Just the code.</p>
+    </div>
+    <div class="step-card s3">
+      <div class="step-num">03</div>
+      <div class="step-icon" style="background:var(--mint-light);">🏆</div>
+      <h3>Play and compete live</h3>
+      <p>Questions appear in real time. Scores update after every answer. The live leaderboard keeps the energy high from question one to the final reveal.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section-wrap section-divider" id="features">
+  <div class="feat-header reveal">
+    <div>
+      <div class="section-eyebrow">Features</div>
+      <h2 class="section-title">Everything you need.<br/>Nothing you don't.</h2>
+    </div>
+    <p class="section-sub">One platform to build, host, and share every game experience you create.</p>
+  </div>
+  <div class="feat-grid reveal">
+    <div class="feat feat-a">
+      <div class="feat-icon" style="background:var(--sunshine-light);">🎨</div>
+      <h3>Template Marketplace</h3>
+      <p>Hundreds of ready-made game templates. Pick, customize, and go live. Community creators submit their own — </p>
+      <span class="feat-badge">Creator economy</span>
+    </div>
+    <div class="feat feat-b">
+      <div class="feat-icon" style="background:var(--lavender-light);">🤖</div>
+      <h3>AI Question Generator</h3>
+      <p>Type a topic. Get a full quiz instantly. AI generates questions, answer options, and marks the correct answer — any subject, any difficulty, any language.</p>
+      <span class="feat-badge">Powered by Claude</span>
+    </div>
+    <div class="feat feat-c">
+      <div class="feat-icon" style="background:var(--coral-light);">⚡</div>
+      <h3>Live Multiplayer</h3>
+      <p>Real-time rooms. Up to 200 players. Zero lag scoring.</p>
+    </div>
+    <div class="feat feat-d">
+      <div class="feat-icon" style="background:var(--mint-light);">📊</div>
+      <h3>Live Leaderboard</h3>
+      <p>Scores update after every question. Players see their rank in real time.</p>
+    </div>
+    <div class="feat feat-e">
+      <div class="feat-icon" style="background:var(--sky-light);">📱</div>
+      <h3>Play on Any Device</h3>
+      <p>Phone, tablet, laptop. No app. Just open a browser and enter the code.</p>
+    </div>
+    <div class="feat feat-f">
+      <div class="feat-icon" style="background:var(--sunshine-light);">🎮</div>
+      <h3>Multiple Game Formats</h3>
+      <p>Multiple choice, true or false, fill in the blank, picture rounds, speed rounds. Mix and match within a single game. Every session plays differently.</p>
+    </div>
+    <div class="feat feat-g">
+      <div class="feat-icon" style="background:var(--coral-light);">🏢</div>
+      <h3>B2B & White-Label</h3>
+      <p>Custom branding, team management, analytics, and API access. Built for agencies, schools, and enterprise teams who need full control.</p>
+      <span class="feat-badge">Business plan</span>
+    </div>
+  </div>
+</div>
+
+<!-- GAME PREVIEW -->
+<div class="section-wrap section-divider">
+  <div class="reveal">
+    <div class="section-eyebrow">Live gameplay</div>
+    <h2 class="section-title">The whole room<br/>competing at once</h2>
+  </div>
+  <div class="preview-grid reveal">
+    <div>
+      <div class="game-screen">
+        <div class="screen-topbar">
+          <div class="screen-dot" style="background:#FF8A70;"></div>
+          <div class="screen-dot" style="background:#FFD166;"></div>
+          <div class="screen-dot" style="background:#7DE8C8;"></div>
+        </div>
+        <div class="screen-body">
+          <div class="q-header">
+            <div class="q-progress-wrap"><div class="q-progress-fill"></div></div>
+            <div class="q-timer">12</div>
+          </div>
+          <div class="q-label">Question 4 of 10</div>
+          <div class="q-text">Which planet has the most moons in our solar system?</div>
+          <div class="options">
+            <div class="opt opt-a">A — Jupiter</div>
+            <div class="opt opt-b">B — Mars</div>
+            <div class="opt opt-c">C — Saturn ✓</div>
+            <div class="opt opt-d">D — Neptune</div>
+          </div>
+        </div>
+      </div>
+      <div class="lb-card">
+        <div class="lb-head">🏆 Live leaderboard</div>
+        <div class="lb-row">
+          <div class="lb-rank rank-gold">1</div>
+          <div class="lb-name">Sarah K.</div>
+          <div class="lb-pts">9,400</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank rank-silver">2</div>
+          <div class="lb-name">Marcus T.</div>
+          <div class="lb-pts">8,750</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank rank-bronze">3</div>
+          <div class="lb-name">Nour A.</div>
+          <div class="lb-pts">7,200</div>
+        </div>
+      </div>
+    </div>
+    <div class="preview-info">
+      <p>The host screen runs on any TV or laptop. Players answer on their phones. Scores are live. The energy is real. No setup, no downloads, no friction.</p>
+      <div class="preview-stats">
+        <div>
+          <div class="pstat-val">0.3s</div>
+          <div class="pstat-label">Answer sync time</div>
+        </div>
+        <div>
+          <div class="pstat-val">200+</div>
+          <div class="pstat-label">Players per room</div>
+        </div>
+        <div>
+          <div class="pstat-val">5</div>
+          <div class="pstat-label">Game formats v1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="section-wrap section-divider" id="pricing">
+  <div class="reveal" style="text-align:center;">
+    <div class="section-eyebrow">Pricing</div>
+    <h2 class="section-title">Start free. Scale when ready.</h2>
+  </div>
+
+  <div class="pricing-toggle-wrap reveal">
+    <span class="toggle-label active" id="label-monthly">Monthly</span>
+    <div class="toggle-switch" id="billingToggle" onclick="toggleBilling()">
+      <div class="toggle-knob"></div>
+    </div>
+    <span class="toggle-label" id="label-yearly">Yearly</span>
+    <span class="save-badge">Save up to 33%</span>
+  </div>
+
+  <div class="pricing-grid reveal">
+    <!-- FREE -->
+    <div class="price-card">
+      <div class="price-tier">Free</div>
+      <div class="price-amount">$0 <span>/ mo</span></div>
+      <div class="price-desc">For individuals and small groups getting started.</div>
+      <div class="price-divider"></div>
+      <ul class="price-feats">
+        <li><span class="chk">✓</span> 1 game only</li>
+        <li><span class="chk">✓</span> Up to 4 players per room</li>
+        <li><span class="chk">✓</span> Basic templates</li>
+        <li><span class="chk">✓</span> Live leaderboard</li>
+        <li class="off"><span class="chk">–</span> AI question generation</li>
+        <li class="off"><span class="chk">–</span> Custom branding</li>
+        <li class="off"><span class="chk">–</span> Analytics</li>
+        <li class="off"><span class="chk">–</span> Templates library</li>
+        <li class="off"><span class="chk">–</span> Leaderboard history</li>
+      </ul>
+      <a href="inara-signup.html" class="btn btn-ghost btn-block">Get started free</a>
+    </div>
+
+    <!-- PRO -->
+    <div class="price-card featured">
+      <div class="featured-chip">Most popular</div>
+      <div class="price-tier">Pro</div>
+      <div class="price-amount" id="pro-price">$15 <span>/ mo</span></div>
+      <div class="price-period" id="pro-period" style="height:18px;"></div>
+      <div class="price-desc">For creators, educators, and event hosts who want more.</div>
+      <div class="price-divider"></div>
+      <ul class="price-feats">
+        <li><span class="chk">✓</span> Unlimited games</li>
+        <li><span class="chk">✓</span> 200 players per room</li>
+        <li><span class="chk">✓</span> All templates + community</li>
+        <li><span class="chk">✓</span> AI question generator</li>
+        <li><span class="chk">✓</span> Custom branding</li>
+        <li><span class="chk">✓</span> Post-game analytics</li>
+        <li class="off"><span class="chk">–</span> White-label & API</li>
+      </ul>
+      <a href="inara-signup.html" class="btn btn-primary btn-block">Start Pro free →</a>
+    </div>
+
+    <!-- BUSINESS -->
+    <div class="price-card">
+      <div class="price-tier">Business</div>
+      <div class="price-amount" id="biz-price">$49 <span>/ mo</span></div>
+      <div class="price-period" id="biz-period" style="height:18px;"></div>
+      <div class="price-desc">For teams, agencies, schools, and enterprise clients.</div>
+      <div class="price-divider"></div>
+      <ul class="price-feats">
+        <li><span class="chk">✓</span> Everything in Pro</li>
+        <li><span class="chk">✓</span> White-label rooms</li>
+        <li><span class="chk">✓</span> Team management</li>
+        <li><span class="chk">✓</span> API access</li>
+        <li><span class="chk">✓</span> Priority support</li>
+        <li><span class="chk">✓</span> Advanced analytics</li>
+        <li><span class="chk">✓</span> Custom domain</li>
+      </ul>
+      <a href="inara-signup.html" class="btn btn-ghost btn-block">Contact sales</a>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div style="padding: 0 0 96px;">
+  <div class="cta-wrap reveal">
+    <div class="cta-blob cta-blob-1"></div>
+    <div class="cta-blob cta-blob-2"></div>
+    <h2>Ready to build your<br/>first game?</h2>
+    <p>Free to start. No credit card. Live in minutes.</p>
+    <div class="cta-actions">
+      <a href="inara-signup.html" class="btn btn-white btn-xl">Start building free →</a>
+      <a href="inara-templates.html" class="btn btn-outline-white btn-lg">Browse templates</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">
+    <svg width="22" height="28" viewBox="0 0 48 60" fill="none">
+      <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+      <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="3" stroke-linecap="round"/>
+      <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+      <line x1="3" y1="30" x2="-4" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="45" y1="30" x2="52" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="9" y1="15" x2="4" y2="10" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+      <line x1="39" y1="15" x2="44" y2="10" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    inara
+  </a>
+  <ul class="footer-links">
+    <li><a href="#">About</a></li>
+    <li><a href="inara-templates.html">Templates</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 Inara · playinara.com</p>
+</footer>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+});
+(function animRing(){
+  rx+=(mx-rx)*0.1; ry+=(my-ry)*0.1;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='48px'; ring.style.height='48px'; ring.style.opacity='0.7'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.opacity='0.45'; });
+});
+
+// Nav scroll
+const nav = document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>40));
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{ if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('visible'),i*80); } });
+},{threshold:0.1}).observe ? reveals.forEach(el=>new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); } });
+},{threshold:0.1}).observe(el)) : reveals.forEach(el=>el.classList.add('visible'));
+
+// Pricing toggle
+let yearly = false;
+function toggleBilling(){
+  yearly = !yearly;
+  const toggle = document.getElementById('billingToggle');
+  const lm = document.getElementById('label-monthly');
+  const ly = document.getElementById('label-yearly');
+  const proPrice = document.getElementById('pro-price');
+  const bizPrice = document.getElementById('biz-price');
+  const proPeriod = document.getElementById('pro-period');
+  const bizPeriod = document.getElementById('biz-period');
+  toggle.classList.toggle('on', yearly);
+  lm.classList.toggle('active', !yearly);
+  ly.classList.toggle('active', yearly);
+  if(yearly){
+    proPrice.innerHTML = '$10 <span>/ mo</span>';
+    bizPrice.innerHTML = '$35 <span>/ mo</span>';
+    proPeriod.innerHTML = '<span style="font-size:12px;color:var(--muted);text-decoration:line-through;">$15/mo</span> &nbsp;<span style="font-size:12px;color:#2aa882;font-weight:700;">Billed $120/yr — save 33%</span>';
+    bizPeriod.innerHTML = '<span style="font-size:12px;color:var(--muted);text-decoration:line-through;">$49/mo</span> &nbsp;<span style="font-size:12px;color:#2aa882;font-weight:700;">Billed $420/yr — save 29%</span>';
+  } else {
+    proPrice.innerHTML = '$10 <span>/ mo</span>';
+    bizPrice.innerHTML = '$35 <span>/ mo</span>';
+    proPeriod.innerHTML = '';
+    bizPeriod.innerHTML = '';
+  }
+}
+  function comingSoon() {
+    const t = document.createElement('div');
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2d2d3a;color:#fff;font-family:Nunito,sans-serif;font-weight:700;font-size:13px;padding:12px 24px;border-radius:100px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:9999;transition:all .3s;';
+    t.textContent = '🚧 Coming soon — we are building this!';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+</script>
+</body>
+</html>

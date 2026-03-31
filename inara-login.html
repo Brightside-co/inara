@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inara — Log in</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #FFF8F0;
+  --bg2: #FFF2E6;
+  --surface: #FFFFFF;
+  --border: #ede8e0;
+  --coral: #FF8A70;
+  --coral-light: rgba(255,138,112,0.10);
+  --sky: #72C3F5;
+  --sky-light: rgba(114,195,245,0.12);
+  --mint: #7DE8C8;
+  --mint-light: rgba(125,232,200,0.12);
+  --sunshine: #FFD166;
+  --sunshine-light: rgba(255,209,102,0.12);
+  --lavender: #C4A8FF;
+  --lavender-light: rgba(196,168,255,0.12);
+  --navy: #2d2d3a;
+  --muted: #a0a0b0;
+  --muted2: #c8c4be;
+  --error: #ff5c5c;
+  --font-display: 'Nunito', sans-serif;
+  --font-body: 'Nunito Sans', sans-serif;
+  --radius-pill: 100px;
+  --radius-card: 20px;
+  --radius-input: 12px;
+  --radius-btn: 100px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--navy);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  cursor: none;
+}
+
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--coral);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .18s, height .18s;
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1.5px solid var(--coral);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  opacity: 0.4;
+  transition: width .2s, height .2s, opacity .2s;
+}
+
+/* LAYOUT — right panel is now the dark side */
+.left-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 64px;
+  position: relative;
+  overflow: hidden;
+}
+.right-panel {
+  width: 44%;
+  background: var(--navy);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 48px;
+  min-height: 100vh;
+}
+
+/* BLOBS */
+.r-blob { position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+.rb1 { width: 360px; height: 360px; background: rgba(255,209,102,0.14); top: -80px; left: -80px; }
+.rb2 { width: 280px; height: 280px; background: rgba(114,195,245,0.1); bottom: 40px; right: -60px; }
+.rb3 { width: 200px; height: 200px; background: rgba(255,138,112,0.12); top: 40%; left: -40px; }
+
+.l-blob { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; opacity: 0.5; }
+.lb1 { width: 300px; height: 300px; background: rgba(255,138,112,0.1); top: -60px; left: -60px; }
+.lb2 { width: 250px; height: 250px; background: rgba(255,209,102,0.12); bottom: -40px; right: -40px; }
+
+/* RIGHT PANEL — brand side */
+.right-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: -0.5px;
+  position: relative; z-index: 2;
+  margin-bottom: auto;
+}
+
+.right-content {
+  position: relative; z-index: 2;
+  margin-top: auto; margin-bottom: auto;
+}
+.right-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--sunshine); margin-bottom: 16px;
+}
+.right-title {
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 36px;
+  letter-spacing: -1px; line-height: 1.1;
+  color: #fff; margin-bottom: 20px;
+}
+.right-title span { color: var(--coral); }
+.right-desc {
+  font-size: 15px; color: rgba(255,255,255,0.5);
+  line-height: 1.7; margin-bottom: 36px; max-width: 300px;
+}
+
+/* GAME CARD PREVIEW */
+.game-preview {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+}
+.gp-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: rgba(255,255,255,0.4);
+  margin-bottom: 14px;
+}
+.gp-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.gp-row:last-child { border-bottom: none; }
+.gp-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.gp-info { flex: 1; }
+.gp-name { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); margin-bottom: 2px; }
+.gp-meta { font-size: 11px; color: rgba(255,255,255,0.35); }
+.gp-badge {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 10px; border-radius: 100px;
+}
+
+/* STATS ROW */
+.right-stats {
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex; gap: 28px;
+}
+.rs-val {
+  font-family: var(--font-display);
+  font-size: 26px; font-weight: 900;
+  letter-spacing: -1px; color: #fff;
+}
+.rs-label { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+/* FORM SIDE */
+.form-wrap {
+  width: 100%; max-width: 400px;
+  position: relative; z-index: 2;
+  animation: fadeUp .5s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-header { margin-bottom: 32px; }
+.form-header h1 {
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 30px;
+  letter-spacing: -0.8px; color: var(--navy); margin-bottom: 6px;
+}
+.form-header p { font-size: 14px; color: var(--muted); }
+.form-header p a { color: var(--coral); font-weight: 600; text-decoration: none; }
+.form-header p a:hover { text-decoration: underline; }
+
+.btn-google {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 13px 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 14px;
+  color: var(--navy); cursor: none;
+  transition: all .2s; margin-bottom: 22px;
+}
+.btn-google:hover { border-color: var(--muted2); box-shadow: 0 4px 14px rgba(0,0,0,0.06); transform: translateY(-1px); }
+.google-icon { width: 18px; height: 18px; }
+
+.or-divider {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 22px;
+}
+.or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.or-divider span { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+form { display: flex; flex-direction: column; gap: 14px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-row { display: flex; justify-content: space-between; align-items: center; }
+.field label { font-size: 12px; font-weight: 700; color: var(--navy); letter-spacing: .02em; }
+.field-link { font-size: 12px; color: var(--coral); font-weight: 600; text-decoration: none; }
+.field-link:hover { text-decoration: underline; }
+
+.field input {
+  padding: 13px 16px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-body);
+  font-size: 14px; color: var(--navy);
+  outline: none; cursor: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input::placeholder { color: var(--muted); }
+.field input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,138,112,0.12); }
+.field input.error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(255,92,92,0.1); }
+
+/* Password toggle */
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 48px; }
+.pw-toggle {
+  position: absolute; right: 14px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none; cursor: none;
+  color: var(--muted); font-size: 16px; padding: 4px;
+  transition: color .2s;
+}
+.pw-toggle:hover { color: var(--navy); }
+
+.field-error { font-size: 11px; color: var(--error); font-weight: 600; display: none; }
+.field-error.show { display: block; }
+
+/* Remember me */
+.remember-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.remember-row input[type="checkbox"] {
+  width: 15px; height: 15px;
+  accent-color: var(--coral); cursor: none;
+}
+.remember-row label { font-size: 13px; color: var(--muted); font-weight: 400; cursor: none; }
+
+.btn-submit {
+  width: 100%; padding: 15px;
+  background: var(--coral); color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 16px;
+  border: none; border-radius: var(--radius-btn);
+  cursor: none; transition: all .2s;
+  margin-top: 4px; letter-spacing: -0.2px;
+}
+.btn-submit:hover { background: #ff7255; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255,138,112,0.35); }
+
+/* Error banner */
+.error-banner {
+  display: none;
+  background: rgba(255,92,92,0.08);
+  border: 1px solid rgba(255,92,92,0.25);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--error);
+  font-weight: 500;
+  text-align: center;
+}
+.error-banner.show { display: block; }
+
+/* Divider to sign up */
+.signup-nudge {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.signup-nudge a { color: var(--coral); font-weight: 700; text-decoration: none; }
+.signup-nudge a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  body { flex-direction: column-reverse; }
+  .right-panel { width: 100%; min-height: auto; padding: 32px; }
+  .right-content { margin: 24px 0 0; }
+  .right-stats { display: none; }
+  .left-panel { padding: 40px 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LEFT — FORM SIDE -->
+<div class="left-panel">
+  <div class="l-blob lb1"></div>
+  <div class="l-blob lb2"></div>
+
+  <div class="form-wrap">
+    <div class="form-header">
+      <h1>Welcome back 👋</h1>
+      <p>No account yet? <a href="inara-signup.html">Sign up free →</a></p>
+    </div>
+
+    <button class="btn-google" onclick="handleGoogle()">
+      <svg class="google-icon" viewBox="0 0 24 24">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div class="or-divider"><span>or log in with email</span></div>
+
+    <div class="error-banner" id="errorBanner">
+      Incorrect email or password. Please try again.
+    </div>
+
+    <form id="loginForm" onsubmit="handleSubmit(event)" novalidate>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+        <span class="field-error" id="email-err">Please enter a valid email</span>
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <label for="password">Password</label>
+          <a href="inara-forgot.html" class="field-link">Forgot password?</a>
+        </div>
+        <div class="pw-wrap">
+          <input type="password" id="password" placeholder="Your password" autocomplete="current-password"/>
+          <button type="button" class="pw-toggle" id="pwToggle" onclick="togglePw()" title="Show password">👁</button>
+        </div>
+        <span class="field-error" id="pw-err">Please enter your password</span>
+      </div>
+
+      <div class="remember-row">
+        <input type="checkbox" id="remember" checked/>
+        <label for="remember">Keep me logged in</label>
+      </div>
+
+      <button type="submit" class="btn-submit">Log in to Inara →</button>
+    </form>
+
+    <div class="signup-nudge">
+      New to Inara? <a href="inara-signup.html">Create a free account</a>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT — BRAND SIDE -->
+<div class="right-panel">
+  <div class="r-blob rb1"></div>
+  <div class="r-blob rb2"></div>
+  <div class="r-blob rb3"></div>
+
+  <a href="inara-landing.html" class="right-logo">
+    <svg width="26" height="32" viewBox="0 0 48 60" fill="none">
+      <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+      <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="3" stroke-linecap="round"/>
+      <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+      <line x1="3" y1="30" x2="-4" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="45" y1="30" x2="52" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="9" y1="15" x2="4" y2="10" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+      <line x1="39" y1="15" x2="44" y2="10" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+      <line x1="9" y1="45" x2="4" y2="50" stroke="#FFD166" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="39" y1="45" x2="44" y2="50" stroke="#FFD166" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    inara
+  </a>
+
+  <div class="right-content">
+    <div class="right-eyebrow">Good to see you again</div>
+    <h2 class="right-title">Your games are<br/><span>waiting for you.</span></h2>
+    <p class="right-desc">Pick up where you left off. Your games, templates, and players are all right here.</p>
+
+    <div class="game-preview">
+      <div class="gp-label">Your recent games</div>
+      <div class="gp-row">
+        <div class="gp-icon" style="background:rgba(255,138,112,0.15);">🎯</div>
+        <div class="gp-info">
+          <div class="gp-name">World Geography Quiz</div>
+          <div class="gp-meta">10 questions · 24 plays</div>
+        </div>
+        <span class="gp-badge" style="background:rgba(125,232,200,0.15);color:#2aa882;">Live</span>
+      </div>
+      <div class="gp-row">
+        <div class="gp-icon" style="background:rgba(114,195,245,0.15);">🔬</div>
+        <div class="gp-info">
+          <div class="gp-name">Science Trivia — Team A</div>
+          <div class="gp-meta">15 questions · 8 plays</div>
+        </div>
+        <span class="gp-badge" style="background:rgba(255,209,102,0.15);color:#c4963a;">Draft</span>
+      </div>
+      <div class="gp-row">
+        <div class="gp-icon" style="background:rgba(196,168,255,0.15);">🎬</div>
+        <div class="gp-info">
+          <div class="gp-name">Movie Night Trivia</div>
+          <div class="gp-meta">12 questions · 47 plays</div>
+        </div>
+        <span class="gp-badge" style="background:rgba(255,138,112,0.15);color:#FF8A70;">Popular</span>
+      </div>
+    </div>
+
+    <div class="right-stats">
+      <div>
+        <div class="rs-val">47</div>
+        <div class="rs-label">Total plays</div>
+      </div>
+      <div>
+        <div class="rs-val">3</div>
+        <div class="rs-label">Active games</div>
+      </div>
+      <div>
+        <div class="rs-val">96%</div>
+        <div class="rs-label">Avg. completion</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function a(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(a); })();
+document.querySelectorAll('a,button,input,label').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='48px'; ring.style.height='48px'; ring.style.opacity='.7'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.opacity='.4'; });
+});
+
+// Password toggle
+let pwVisible = false;
+function togglePw() {
+  pwVisible = !pwVisible;
+  const input = document.getElementById('password');
+  const btn = document.getElementById('pwToggle');
+  input.type = pwVisible ? 'text' : 'password';
+  btn.textContent = pwVisible ? '🙈' : '👁';
+}
+
+// Validation
+function validate() {
+  let ok = true;
+  const email = document.getElementById('email');
+  const emailErr = document.getElementById('email-err');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+    email.classList.add('error'); emailErr.classList.add('show'); ok = false;
+  } else { email.classList.remove('error'); emailErr.classList.remove('show'); }
+
+  const pw = document.getElementById('password');
+  const pwErr = document.getElementById('pw-err');
+  if(pw.value.length < 1) {
+    pw.classList.add('error'); pwErr.classList.add('show'); ok = false;
+  } else { pw.classList.remove('error'); pwErr.classList.remove('show'); }
+
+  return ok;
+}
+
+const ADMIN = { email: 'admin@playinara.com', password: 'Inara2026!' };
+
+function handleSubmit(e) {
+  e.preventDefault();
+  document.getElementById('errorBanner').classList.remove('show');
+  if(!validate()) return;
+
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const pw = document.getElementById('password').value;
+
+  // Admin bypass — premium account
+  if(email === ADMIN.email && pw === ADMIN.password) {
+    localStorage.setItem('inara_user', JSON.stringify({
+      name: 'Admin',
+      email: ADMIN.email,
+      plan: 'business',
+      avatar: 'A'
+    }));
+    window.location.href = 'inara-dashboard.html';
+    return;
+  }
+
+  // Regular user demo login — any valid email/password combo works
+  localStorage.setItem('inara_user', JSON.stringify({
+    name: email.split('@')[0],
+    email: email,
+    plan: 'free',
+    avatar: email[0].toUpperCase()
+  }));
+  window.location.href = 'inara-dashboard.html';
+}
+
+function handleGoogle() {
+  alert('Google OAuth — connect Supabase Auth to enable.');
+}
+</script>
+</body>
+</html>

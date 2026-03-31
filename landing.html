@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quizora — Build. Play. Win.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3a;
+    --accent: #f0e040;
+    --accent2: #ff5c5c;
+    --accent3: #5ce8b4;
+    --accent4: #7b6cff;
+    --text: #f0f0f8;
+    --muted: #7a7a9a;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    opacity: 0.5;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s, backdrop-filter 0.3s;
+  }
+  nav.scrolled {
+    border-color: var(--border);
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    display: flex; gap: 12px;
+  }
+  .btn {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 14px;
+    padding: 10px 22px;
+    border-radius: 6px;
+    border: none;
+    cursor: none;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0f;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #fff; transform: translateY(-1px); }
+  .btn-lg {
+    font-size: 16px;
+    padding: 14px 32px;
+    border-radius: 8px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(240,224,64,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,224,64,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+  }
+  .glow-1 {
+    width: 600px; height: 400px;
+    background: rgba(123,108,255,0.15);
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+  }
+  .glow-2 {
+    width: 400px; height: 400px;
+    background: rgba(240,224,64,0.08);
+    bottom: 0; right: -100px;
+  }
+  .glow-3 {
+    width: 300px; height: 300px;
+    background: rgba(255,92,92,0.08);
+    bottom: 100px; left: -50px;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px 6px 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(52px, 8vw, 100px);
+    line-height: 0.95;
+    letter-spacing: -3px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero-title .line-2 {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(240,224,64,0.6);
+  }
+  .hero-title .accent-word {
+    color: var(--accent);
+    position: relative;
+    display: inline-block;
+  }
+  .hero-title .accent-word::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: underlineIn 0.4s 0.8s ease forwards;
+  }
+  @keyframes underlineIn {
+    to { transform: scaleX(1); }
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.65;
+    margin-bottom: 44px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+    margin-bottom: 72px;
+  }
+
+  .hero-social-proof {
+    display: flex; align-items: center; gap: 16px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .avatars {
+    display: flex;
+  }
+  .avatars span {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    margin-left: -8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    background: var(--surface2);
+  }
+  .avatars span:first-child { margin-left: 0; }
+  .proof-text {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .proof-text strong { color: var(--text); }
+
+  /* FLOATING GAME CARDS */
+  .floating-cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .float-card {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 12px;
+    font-family: var(--font-body);
+    animation: floatAnim linear infinite;
+    opacity: 0;
+  }
+  .float-card .fc-label {
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .float-card .fc-val {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .fc-1 { left: 5%; top: 20%; animation-duration: 18s; animation-delay: 0s; }
+  .fc-2 { right: 6%; top: 25%; animation-duration: 22s; animation-delay: -5s; }
+  .fc-3 { left: 8%; bottom: 25%; animation-duration: 20s; animation-delay: -10s; }
+  .fc-4 { right: 5%; bottom: 20%; animation-duration: 17s; animation-delay: -3s; }
+  @keyframes floatAnim {
+    0% { transform: translateY(20px); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-20px); opacity: 0; }
+  }
+  .score-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(92,232,180,0.1);
+    border: 1px solid rgba(92,232,180,0.3);
+    border-radius: 100px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--accent3);
+    margin-top: 6px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION LAYOUT */
+  section { padding: 100px 48px; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 52px);
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  .section-sub {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 300;
+    max-width: 480px;
+    line-height: 1.65;
+  }
+
+  /* HOW IT WORKS */
+  .how-section { border-top: 1px solid var(--border); }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .step-card {
+    background: var(--surface);
+    padding: 40px 32px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .step-card:hover { background: var(--surface2); }
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 800;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 24px;
+    letter-spacing: -3px;
+  }
+  .step-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+  .step-card h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+  .step-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* FEATURES */
+  .features-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 60px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+  .feat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feat:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .feat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .feat:hover::before { opacity: 1; }
+  .feat-1 { grid-column: span 5; }
+  .feat-2 { grid-column: span 7; }
+  .feat-3 { grid-column: span 4; }
+  .feat-4 { grid-column: span 4; }
+  .feat-5 { grid-column: span 4; }
+  .feat-6 { grid-column: span 6; }
+  .feat-7 { grid-column: span 6; }
+
+  .feat-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  .feat h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.2px;
+  }
+  .feat p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+  .feat-tag {
+    display: inline-block;
+    background: rgba(240,224,64,0.1);
+    border: 1px solid rgba(240,224,64,0.25);
+    color: var(--accent);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  /* GAME PREVIEW */
+  .preview-section {
+    border-top: 1px solid var(--border);
+    padding-top: 100px;
+  }
+  .preview-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    margin-top: 60px;
+    align-items: center;
+  }
+  .preview-screen {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    position: relative;
+  }
+  .screen-bar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .screen-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .screen-content {
+    padding: 32px;
+    height: calc(100% - 41px);
+    display: flex; flex-direction: column;
+    gap: 16px;
+  }
+  .q-timer {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .q-progress {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    flex: 1;
+    margin-right: 16px;
+    overflow: hidden;
+  }
+  .q-progress-fill {
+    height: 100%;
+    width: 65%;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: progressAnim 8s linear infinite;
+  }
+  @keyframes progressAnim {
+    0% { width: 100%; }
+    100% { width: 0%; }
+  }
+  .timer-badge {
+    background: var(--accent2);
+    color: white;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .q-text {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .option {
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: default;
+    transition: all 0.2s;
+    border: 1.5px solid transparent;
+  }
+  .opt-a { background: rgba(123,108,255,0.15); border-color: rgba(123,108,255,0.4); color: #b4adff; }
+  .opt-b { background: rgba(255,92,92,0.15); border-color: rgba(255,92,92,0.4); color: #ff9f9f; }
+  .opt-c { background: rgba(92,232,180,0.15); border-color: rgba(92,232,180,0.4); color: var(--accent3); }
+  .opt-d { background: rgba(240,224,64,0.15); border-color: rgba(240,224,64,0.4); color: var(--accent); }
+  .opt-c { border-width: 2px; box-shadow: 0 0 0 3px rgba(92,232,180,0.15); }
+
+  .leaderboard-mini {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 16px;
+  }
+  .lb-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .lb-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    width: 24px;
+  }
+  .lb-name { flex: 1; }
+  .lb-score {
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .rank-1 { color: #ffd700; }
+  .rank-2 { color: #c0c0c0; }
+  .rank-3 { color: #cd7f32; }
+
+  .preview-info h3 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .preview-info p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 28px;
+  }
+  .preview-stats {
+    display: flex; gap: 32px;
+  }
+  .pstat-val {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--accent);
+  }
+  .pstat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* PRICING */
+  .pricing-section { border-top: 1px solid var(--border); }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 60px;
+  }
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 32px;
+    transition: transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .price-card:hover { transform: translateY(-4px); }
+  .price-card.featured {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, var(--surface2), var(--surface));
+  }
+  .price-card.featured::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+  .featured-badge {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+  .price-tier {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .price-val {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 48px;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .price-val span {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+  .price-desc {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 28px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  .price-divider {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 24px;
+  }
+  .price-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .price-features li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .price-features li .chk {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+    background: rgba(92,232,180,0.1);
+    border: 1px solid rgba(92,232,180,0.3);
+    color: var(--accent3);
+  }
+  .price-features li.off .chk {
+    background: var(--surface2);
+    border-color: var(--border);
+    color: var(--border);
+  }
+  .price-features li.off { opacity: 0.5; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* CTA */
+  .cta-section {
+    border-top: 1px solid var(--border);
+    padding: 120px 48px;
+    max-width: 100%;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute;
+    width: 600px; height: 400px;
+    background: rgba(240,224,64,0.06);
+    border-radius: 50%;
+    filter: blur(80px);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-section h2 {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 68px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .cta-section p {
+    color: var(--muted);
+    font-size: 17px;
+    font-weight: 300;
+    margin-bottom: 44px;
+    position: relative;
+  }
+  .cta-actions { position: relative; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .footer-copy {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .footer-links {
+    display: flex; gap: 24px; list-style: none;
+  }
+  .footer-links a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--text); }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 64px 24px; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feat-1,.feat-2,.feat-3,.feat-4,.feat-5,.feat-6,.feat-7 { grid-column: span 1; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .preview-wrap { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+    .float-card { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <span class="logo-dot"></span>
+    Quizora
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#">Templates</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn btn-ghost">Log in</a>
+    <a href="#" class="btn btn-primary">Get started free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow glow-1"></div>
+  <div class="hero-glow glow-2"></div>
+  <div class="hero-glow glow-3"></div>
+
+  <div class="floating-cards">
+    <div class="float-card fc-1">
+      <div class="fc-label">Live players</div>
+      <div class="fc-val">2,847</div>
+      <div class="score-pill">🟢 Right now</div>
+    </div>
+    <div class="float-card fc-2">
+      <div class="fc-label">Room code</div>
+      <div class="fc-val" style="font-size:24px; font-family:'Syne',sans-serif; font-weight:800; letter-spacing:4px;">AX49</div>
+    </div>
+    <div class="float-card fc-3">
+      <div class="fc-label">Question 4 of 10</div>
+      <div class="fc-val">What year did the moon landing occur?</div>
+    </div>
+    <div class="float-card fc-4">
+      <div class="fc-label">🏆 Top score</div>
+      <div class="fc-val">9,400 pts</div>
+      <div class="score-pill">Sarah K.</div>
+    </div>
+  </div>
+
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    The game platform for everyone
+  </div>
+
+  <h1 class="hero-title">
+    Build games.<br/>
+    <span class="line-2">Play live.</span><br/>
+    <span class="accent-word">Win together.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Create stunning trivia experiences in minutes. Share a room code. Play on any phone. No app needed.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#" class="btn btn-primary btn-lg">Start building free →</a>
+    <a href="#" class="btn btn-ghost btn-lg">Join a game</a>
+  </div>
+
+  <div class="hero-social-proof">
+    <div class="avatars">
+      <span>😄</span><span>🎮</span><span>🏫</span><span>🎯</span><span>🌍</span>
+    </div>
+    <p class="proof-text"><strong>12,000+</strong> creators already building</p>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="how-section">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title">From idea to live game<br/>in under 5 minutes</h2>
+  <div class="steps-grid reveal">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon" style="background:rgba(240,224,64,0.1);">🎨</div>
+      <h3>Build your game</h3>
+      <p>Pick a template or start from scratch. Add questions, set timers, choose game types — multiple choice, true/false, fill in the blank. AI generates questions for you instantly.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon" style="background:rgba(123,108,255,0.1);">📱</div>
+      <h3>Share the room code</h3>
+      <p>Hit launch. A unique room code is generated. Players join from any phone, tablet, or laptop — no app download, no account required. Just the code.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon" style="background:rgba(92,232,180,0.1);">🏆</div>
+      <h3>Play and compete live</h3>
+      <p>Questions appear in real time. Scores update after every answer. A live leaderboard keeps the energy high. Results and breakdowns available the moment it ends.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="border-top:1px solid var(--border);">
+  <div class="features-header reveal">
+    <div>
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Everything you need.<br/>Nothing you don't.</h2>
+    </div>
+    <p class="section-sub">One platform to build, host, and analyze every game experience you create.</p>
+  </div>
+  <div class="features-grid reveal">
+    <div class="feat feat-1">
+      <div class="feat-icon" style="background:rgba(240,224,64,0.1);">🎨</div>
+      <h3>Template Marketplace</h3>
+      <p>Hundreds of ready-made game templates. Pick, customize, and go live. Community creators submit their own — just like Canva.</p>
+      <span class="feat-tag">Creator economy</span>
+    </div>
+    <div class="feat feat-2">
+      <div class="feat-icon" style="background:rgba(123,108,255,0.1);">🤖</div>
+      <h3>AI Question Generator</h3>
+      <p>Type a topic. Get a full quiz instantly. AI generates questions, answer options, and marks the correct answer — across any subject, any difficulty.</p>
+      <span class="feat-tag">Powered by Claude</span>
+    </div>
+    <div class="feat feat-3">
+      <div class="feat-icon" style="background:rgba(255,92,92,0.1);">⚡</div>
+      <h3>Live Multiplayer</h3>
+      <p>Real-time rooms. Up to 200 players. Zero lag scoring.</p>
+    </div>
+    <div class="feat feat-4">
+      <div class="feat-icon" style="background:rgba(92,232,180,0.1);">📊</div>
+      <h3>Live Leaderboard</h3>
+      <p>Scores update after every question. Players see their rank in real time.</p>
+    </div>
+    <div class="feat feat-5">
+      <div class="feat-icon" style="background:rgba(240,224,64,0.1);">📱</div>
+      <h3>Play on Any Device</h3>
+      <p>Phone, tablet, laptop. No app. Just open a browser and enter the code.</p>
+    </div>
+    <div class="feat feat-6">
+      <div class="feat-icon" style="background:rgba(123,108,255,0.1);">🎮</div>
+      <h3>Multiple Game Formats</h3>
+      <p>Multiple choice, true or false, fill in the blank, picture rounds, speed rounds. Mix and match formats within a single game. Every game plays differently.</p>
+    </div>
+    <div class="feat feat-7">
+      <div class="feat-icon" style="background:rgba(255,92,92,0.1);">🏢</div>
+      <h3>B2B & White-Label</h3>
+      <p>Custom branding, team management, analytics dashboard, and API access. Built for agencies, schools, and enterprise teams that need full control.</p>
+      <span class="feat-tag">Pro & Business</span>
+    </div>
+  </div>
+</section>
+
+<!-- GAME PREVIEW -->
+<section class="preview-section" style="max-width:1200px;margin:0 auto;padding:100px 48px;">
+  <div class="preview-wrap reveal">
+    <div>
+      <div class="preview-screen">
+        <div class="screen-bar">
+          <div class="screen-dot" style="background:#ff5c5c;"></div>
+          <div class="screen-dot" style="background:#f0e040;"></div>
+          <div class="screen-dot" style="background:#5ce8b4;"></div>
+        </div>
+        <div class="screen-content">
+          <div class="q-timer">
+            <div class="q-progress"><div class="q-progress-fill"></div></div>
+            <div class="timer-badge">12</div>
+          </div>
+          <div class="q-text">Which planet has the most moons in our solar system?</div>
+          <div class="options-grid">
+            <div class="option opt-a">A — Jupiter</div>
+            <div class="option opt-b">B — Mars</div>
+            <div class="option opt-c">C — Saturn ✓</div>
+            <div class="option opt-d">D — Neptune</div>
+          </div>
+        </div>
+      </div>
+      <div class="leaderboard-mini">
+        <div class="lb-title">🏆 Live leaderboard</div>
+        <div class="lb-row">
+          <div class="lb-rank rank-1">1</div>
+          <div class="lb-name">Sarah K.</div>
+          <div class="lb-score">9,400</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank rank-2">2</div>
+          <div class="lb-name">Marcus T.</div>
+          <div class="lb-score">8,750</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank rank-3">3</div>
+          <div class="lb-name">Nour A.</div>
+          <div class="lb-score">7,200</div>
+        </div>
+      </div>
+    </div>
+    <div class="preview-info">
+      <div class="section-label">Live gameplay</div>
+      <h3>The whole room<br/>competing at once</h3>
+      <p>The host screen runs on any TV or laptop. Players answer on their phones. Scores are live. The energy is real. No setup, no downloads, no friction.</p>
+      <div class="preview-stats">
+        <div>
+          <div class="pstat-val">0.3s</div>
+          <div class="pstat-label">Answer sync time</div>
+        </div>
+        <div>
+          <div class="pstat-val">200+</div>
+          <div class="pstat-label">Players per room</div>
+        </div>
+        <div>
+          <div class="pstat-val">∞</div>
+          <div class="pstat-label">Game formats</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="pricing-section">
+  <div class="reveal">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-title">Start free.<br/>Scale when ready.</h2>
+  </div>
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <div class="price-tier">Free</div>
+      <div class="price-val">$0 <span>/ mo</span></div>
+      <div class="price-desc">For individuals and small groups getting started.</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li><span class="chk">✓</span> Up to 3 games</li>
+        <li><span class="chk">✓</span> 10 players per room</li>
+        <li><span class="chk">✓</span> Basic templates</li>
+        <li><span class="chk">✓</span> Live leaderboard</li>
+        <li class="off"><span class="chk">–</span> AI question generation</li>
+        <li class="off"><span class="chk">–</span> Custom branding</li>
+        <li class="off"><span class="chk">–</span> Analytics</li>
+      </ul>
+      <a href="#" class="btn btn-ghost btn-full">Get started free</a>
+    </div>
+    <div class="price-card featured">
+      <div class="featured-badge">Most popular</div>
+      <div class="price-tier">Pro</div>
+      <div class="price-val">$19 <span>/ mo</span></div>
+      <div class="price-desc">For creators, educators, and event hosts who want more.</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li><span class="chk">✓</span> Unlimited games</li>
+        <li><span class="chk">✓</span> 200 players per room</li>
+        <li><span class="chk">✓</span> All templates + community</li>
+        <li><span class="chk">✓</span> AI question generator</li>
+        <li><span class="chk">✓</span> Custom branding</li>
+        <li><span class="chk">✓</span> Post-game analytics</li>
+        <li class="off"><span class="chk">–</span> White-label & API</li>
+      </ul>
+      <a href="#" class="btn btn-primary btn-full">Start Pro free →</a>
+    </div>
+    <div class="price-card">
+      <div class="price-tier">Business</div>
+      <div class="price-val">$79 <span>/ mo</span></div>
+      <div class="price-desc">For teams, agencies, schools, and enterprise clients.</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li><span class="chk">✓</span> Everything in Pro</li>
+        <li><span class="chk">✓</span> White-label rooms</li>
+        <li><span class="chk">✓</span> Team management</li>
+        <li><span class="chk">✓</span> API access</li>
+        <li><span class="chk">✓</span> Priority support</li>
+        <li><span class="chk">✓</span> Advanced analytics</li>
+        <li><span class="chk">✓</span> Custom domain support</li>
+      </ul>
+      <a href="#" class="btn btn-ghost btn-full">Contact sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-glow"></div>
+  <h2>Ready to build your<br/>first game?</h2>
+  <p>Free to start. No credit card. Live in minutes.</p>
+  <div class="cta-actions">
+    <a href="#" class="btn btn-primary btn-lg">Start building free →</a>
+    <a href="#" class="btn btn-ghost btn-lg">Browse templates</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="nav-logo">
+    <span class="logo-dot"></span>
+    Quizora
+  </a>
+  <ul class="footer-links">
+    <li><a href="#">About</a></li>
+    <li><a href="#">Templates</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+  </ul>
+  <p class="footer-copy">© 2025 Quizora. All rights reserved.</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px';
+      cursor.style.height = '20px';
+      ring.style.width = '52px';
+      ring.style.height = '52px';
+      ring.style.opacity = '0.8';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px';
+      cursor.style.height = '12px';
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+      ring.style.opacity = '0.5';
+    });
+  });
+
+  // Nav scroll state
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

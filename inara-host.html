@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inara — Live Game Host</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy:#2d2d3a;--navy2:#3d3d50;
+  --surface:rgba(255,255,255,0.06);--surface2:rgba(255,255,255,0.10);
+  --border:rgba(255,255,255,0.12);
+  --coral:#FF8A70;--sky:#72C3F5;--mint:#7DE8C8;--sunshine:#FFD166;--lavender:#C4A8FF;
+  --text:#FFFFFF;--muted:rgba(255,255,255,0.55);
+  --font-display:'Nunito',sans-serif;--font-body:'Nunito Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{background:var(--navy);color:var(--text);font-family:var(--font-body);min-height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+.bg-blobs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bg-blob{position:absolute;border-radius:50%;filter:blur(100px);opacity:0.18;}
+.bb1{width:600px;height:500px;background:var(--coral);top:-200px;right:-100px;animation:blobDrift 12s ease-in-out infinite alternate;}
+.bb2{width:500px;height:400px;background:var(--sky);bottom:-150px;left:-100px;animation:blobDrift 15s ease-in-out infinite alternate-reverse;}
+.bb3{width:400px;height:400px;background:var(--lavender);top:30%;left:30%;animation:blobDrift 18s ease-in-out infinite alternate;}
+@keyframes blobDrift{from{transform:translate(0,0) scale(1);}to{transform:translate(40px,30px) scale(1.1);}}
+
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;}
+
+/* LOBBY */
+#lobbyScreen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:28px;}
+.lobby-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:22px;color:var(--text);letter-spacing:-0.5px;text-decoration:none;}
+.lobby-title{font-family:var(--font-display);font-weight:900;font-size:clamp(26px,3.5vw,48px);letter-spacing:-1.5px;text-align:center;line-height:1.1;}
+.lobby-title span{color:var(--sunshine);}
+
+.room-code-wrap{background:var(--surface2);border:2px solid var(--border);border-radius:28px;padding:28px 52px;text-align:center;backdrop-filter:blur(12px);}
+.rc-label{font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.rc-code{font-family:var(--font-display);font-weight:900;font-size:clamp(52px,8vw,88px);letter-spacing:12px;color:var(--sunshine);line-height:1;animation:codePulse 3s ease-in-out infinite;}
+@keyframes codePulse{0%,100%{text-shadow:0 0 30px rgba(255,209,102,0.3);}50%{text-shadow:0 0 60px rgba(255,209,102,0.6);}}
+.rc-url{font-size:14px;color:var(--muted);margin-top:8px;}
+.rc-url strong{color:var(--text);}
+
+.lobby-players{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:700px;}
+.lp-count{font-family:var(--font-display);font-weight:800;font-size:18px;}
+.lp-count span{color:var(--mint);font-size:26px;}
+.player-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-height:110px;overflow:hidden;}
+.player-chip{background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:5px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;animation:chipIn .3s cubic-bezier(0.175,0.885,0.32,1.275) both;}
+@keyframes chipIn{from{transform:scale(0.7);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+.lobby-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.btn{font-family:var(--font-display);font-weight:800;font-size:14px;padding:12px 28px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px;text-decoration:none;}
+.btn-primary{background:var(--coral);color:#fff;}
+.btn-primary:hover{background:#ff7255;transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,138,112,0.4);}
+.btn-primary:disabled{background:rgba(255,138,112,0.3);cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-ghost{background:var(--surface);border:1.5px solid var(--border);color:var(--muted);backdrop-filter:blur(8px);}
+.btn-ghost:hover{color:var(--text);border-color:rgba(255,255,255,0.3);}
+.btn-lg{font-size:17px;padding:15px 38px;}
+
+/* QUESTION SCREEN */
+#questionScreen{flex:1;display:none;flex-direction:column;height:100vh;}
+
+.host-topbar{display:flex;align-items:center;gap:14px;padding:14px 28px;background:rgba(0,0,0,0.2);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);}
+.game-name-tag{font-family:var(--font-display);font-weight:800;font-size:15px;color:var(--text);}
+.q-indicator{font-size:12px;font-weight:600;color:var(--muted);background:var(--surface);border-radius:100px;padding:4px 12px;white-space:nowrap;}
+.progress-wrap{flex:1;height:5px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;margin:0 6px;}
+.progress-bar-fill{height:100%;background:var(--coral);border-radius:3px;transition:width .4s;}
+.player-count-badge{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap;}
+.pcount-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(1.4);}}
+
+.timer-ring-wrap{position:relative;width:88px;height:88px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.timer-svg{position:absolute;top:0;left:0;transform:rotate(-90deg);}
+.timer-bg{fill:none;stroke:rgba(255,255,255,0.1);stroke-width:6;}
+.timer-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .9s linear,stroke .3s;}
+.timer-num{font-family:var(--font-display);font-weight:900;font-size:28px;position:relative;z-index:1;}
+
+.question-area{flex:1;display:flex;flex-direction:column;padding:28px 44px;gap:22px;justify-content:center;}
+.q-type-pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:4px 14px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;width:fit-content;}
+.q-text-big{font-family:var(--font-display);font-weight:900;font-size:clamp(22px,3vw,44px);line-height:1.2;letter-spacing:-0.8px;max-width:860px;}
+
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:920px;}
+.option-card{border-radius:18px;padding:18px 22px;display:flex;align-items:center;gap:14px;font-family:var(--font-display);font-weight:700;font-size:clamp(13px,1.6vw,18px);border:2px solid transparent;transition:all .3s;}
+.opt-a{background:rgba(196,168,255,0.15);border-color:rgba(196,168,255,0.3);color:#d4bcff;}
+.opt-b{background:rgba(114,195,245,0.15);border-color:rgba(114,195,245,0.3);color:#a8d8f8;}
+.opt-c{background:rgba(125,232,200,0.15);border-color:rgba(125,232,200,0.3);color:#9aeedd;}
+.opt-d{background:rgba(255,209,102,0.15);border-color:rgba(255,209,102,0.3);color:#ffe07a;}
+.option-card.revealed-correct{background:rgba(125,232,200,0.25)!important;border-color:var(--mint)!important;color:#fff!important;box-shadow:0 0 0 3px rgba(125,232,200,0.3);transform:scale(1.02);}
+.option-card.revealed-wrong{background:rgba(255,92,92,0.08)!important;border-color:rgba(255,92,92,0.2)!important;color:rgba(255,255,255,0.3)!important;}
+.opt-letter{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0;}
+.opt-a .opt-letter{background:rgba(196,168,255,0.25);color:var(--lavender);}
+.opt-b .opt-letter{background:rgba(114,195,245,0.25);color:var(--sky);}
+.opt-c .opt-letter{background:rgba(125,232,200,0.25);color:var(--mint);}
+.opt-d .opt-letter{background:rgba(255,209,102,0.25);color:var(--sunshine);}
+
+.tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:600px;}
+.tf-card{border-radius:22px;padding:32px;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--font-display);font-weight:900;font-size:26px;border:2px solid transparent;transition:all .3s;}
+.tf-true{background:rgba(125,232,200,0.15);border-color:rgba(125,232,200,0.3);color:var(--mint);}
+.tf-false{background:rgba(255,92,92,0.15);border-color:rgba(255,92,92,0.3);color:#ff9f9f;}
+.tf-icon{font-size:44px;}
+.tf-card.revealed-correct{background:rgba(125,232,200,0.28)!important;border-color:var(--mint)!important;box-shadow:0 0 0 3px rgba(125,232,200,0.3);}
+.tf-card.revealed-wrong{background:rgba(255,92,92,0.06)!important;opacity:0.4;}
+
+.reveal-bar{background:rgba(0,0,0,0.3);border-top:1px solid var(--border);padding:14px 44px;display:none;align-items:center;gap:18px;backdrop-filter:blur(8px);}
+.reveal-bar.show{display:flex;}
+.reveal-correct-label{font-family:var(--font-display);font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px;}
+.correct-pill{background:var(--mint);color:var(--navy);padding:5px 18px;border-radius:100px;font-size:14px;font-weight:800;}
+.answer-stats{display:flex;gap:18px;margin-left:auto;}
+.astat{text-align:center;}
+.astat-val{font-family:var(--font-display);font-weight:900;font-size:20px;}
+.astat-label{font-size:11px;color:var(--muted);margin-top:1px;}
+.answer-dist{display:flex;gap:7px;align-items:flex-end;height:44px;margin-left:16px;}
+.dist-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.dist-bar{width:26px;border-radius:4px 4px 0 0;transition:height .6s cubic-bezier(0.34,1.56,0.64,1);min-height:4px;}
+.dist-label{font-size:10px;font-weight:700;color:var(--muted);}
+
+.host-controls{padding:12px 44px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.25);border-top:1px solid var(--border);}
+.ctrl-btn{font-family:var(--font-display);font-weight:700;font-size:12px;padding:8px 18px;border-radius:100px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.ctrl-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.3);}
+.ctrl-btn.primary{background:var(--coral);border-color:var(--coral);color:#fff;}
+.ctrl-btn.primary:hover{background:#ff7255;}
+.ctrl-spacer{flex:1;}
+
+/* LEADERBOARD */
+#leaderboardScreen{flex:1;display:none;flex-direction:column;align-items:center;padding:32px 44px;gap:20px;}
+.lb-header{text-align:center;}
+.lb-header h2{font-family:var(--font-display);font-weight:900;font-size:clamp(22px,3vw,40px);letter-spacing:-1px;margin-bottom:4px;}
+.lb-header p{font-size:14px;color:var(--muted);}
+.lb-podium{display:flex;align-items:flex-end;gap:14px;justify-content:center;width:100%;max-width:560px;}
+.podium-place{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;}
+.podium-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:3px solid transparent;}
+.p1 .podium-avatar{width:68px;height:68px;font-size:28px;border-color:var(--sunshine);box-shadow:0 0 20px rgba(255,209,102,0.4);}
+.p2 .podium-avatar{border-color:rgba(192,192,192,0.5);}
+.p3 .podium-avatar{border-color:rgba(205,127,50,0.5);}
+.podium-name{font-family:var(--font-display);font-weight:800;font-size:13px;text-align:center;}
+.podium-score{font-family:var(--font-display);font-weight:900;font-size:16px;}
+.p1 .podium-score{color:var(--sunshine);font-size:20px;}
+.podium-block{width:100%;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;font-size:22px;padding:10px 0;}
+.p1 .podium-block{height:80px;background:linear-gradient(180deg,rgba(255,209,102,0.3),rgba(255,209,102,0.1));border:1px solid rgba(255,209,102,0.4);}
+.p2 .podium-block{height:56px;background:var(--surface);border:1px solid var(--border);}
+.p3 .podium-block{height:40px;background:var(--surface);border:1px solid var(--border);}
+.lb-list{width:100%;max-width:520px;display:flex;flex-direction:column;gap:5px;}
+.lb-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 16px;animation:slideIn .3s ease both;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px);}to{opacity:1;transform:translateX(0);}}
+.lb-rank{font-family:var(--font-display);font-weight:900;font-size:15px;width:26px;color:var(--muted);}
+.lb-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.lb-name{flex:1;font-weight:700;font-size:14px;}
+.lb-pts{font-family:var(--font-display);font-weight:900;font-size:16px;color:var(--coral);}
+.lb-delta{font-size:11px;font-weight:700;padding:2px 7px;border-radius:100px;background:rgba(125,232,200,0.15);color:var(--mint);}
+
+/* GAME OVER */
+#gameOverScreen{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:24px;text-align:center;}
+.go-trophy{font-size:72px;animation:trophyBounce 1s cubic-bezier(0.175,0.885,0.32,1.275) both;}
+@keyframes trophyBounce{from{transform:scale(0) rotate(-20deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+.go-title{font-family:var(--font-display);font-weight:900;font-size:clamp(30px,5vw,60px);letter-spacing:-2px;}
+.go-title span{color:var(--sunshine);}
+.go-winner{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:22px 44px;backdrop-filter:blur(8px);}
+.go-winner-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.go-winner-name{font-family:var(--font-display);font-weight:900;font-size:28px;letter-spacing:-1px;color:var(--sunshine);}
+.go-winner-score{font-size:15px;color:var(--muted);margin-top:3px;}
+.go-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+
+.confetti-piece{position:fixed;opacity:0;animation:confettiFall linear forwards;pointer-events:none;z-index:999;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+<div class="bg-blobs">
+  <div class="bg-blob bb1"></div>
+  <div class="bg-blob bb2"></div>
+  <div class="bg-blob bb3"></div>
+</div>
+
+<div class="app">
+
+<!-- LOBBY -->
+<div id="lobbyScreen">
+  <a href="inara-dashboard.html" class="lobby-logo">
+    <svg width="22" height="28" viewBox="0 0 48 60" fill="none">
+      <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+      <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="3" stroke-linecap="round"/>
+      <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+      <line x1="3" y1="30" x2="-4" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="45" y1="30" x2="52" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    inara
+  </a>
+  <h1 class="lobby-title">Join at <span>playinara.com</span><br/>Enter the code</h1>
+  <div class="room-code-wrap">
+    <div class="rc-label">Room code</div>
+    <div class="rc-code">AX49</div>
+    <div class="rc-url">Open <strong>playinara.com</strong> on your phone and enter the code above</div>
+  </div>
+  <div class="lobby-players">
+    <div class="lp-count"><span id="playerCount">0</span> players joined</div>
+    <div class="player-chips" id="playerChips"></div>
+  </div>
+  <div class="lobby-actions">
+    <button class="btn btn-ghost" onclick="addDemoPlayers()">+ Simulate players joining</button>
+    <button class="btn btn-primary btn-lg" id="startBtn" onclick="startGame()" disabled>▶ Start game</button>
+  </div>
+</div>
+
+<!-- QUESTION -->
+<div id="questionScreen">
+  <div class="host-topbar">
+    <div class="game-name-tag">World Geography Quiz</div>
+    <div class="q-indicator" id="qIndicator">Question 1 of 5</div>
+    <div class="progress-wrap"><div class="progress-bar-fill" id="progressFill" style="width:20%;"></div></div>
+    <div class="player-count-badge"><div class="pcount-dot"></div><span id="liveCount">0</span> players</div>
+    <div class="timer-ring-wrap">
+      <svg class="timer-svg" width="88" height="88" viewBox="0 0 88 88">
+        <circle class="timer-bg" cx="44" cy="44" r="37"/>
+        <circle class="timer-fill" id="timerCircle" cx="44" cy="44" r="37" stroke-dasharray="232" stroke-dashoffset="0" stroke="var(--coral)"/>
+      </svg>
+      <div class="timer-num" id="timerNum">20</div>
+    </div>
+  </div>
+  <div class="question-area" id="questionArea"></div>
+  <div class="reveal-bar" id="revealBar">
+    <div class="reveal-correct-label">✅ Correct: <span class="correct-pill" id="correctPill"></span></div>
+    <div class="answer-stats">
+      <div class="astat"><div class="astat-val" id="correctCount">—</div><div class="astat-label">Correct</div></div>
+      <div class="astat"><div class="astat-val" id="wrongCount">—</div><div class="astat-label">Wrong</div></div>
+      <div class="astat"><div class="astat-val" id="noAnswer">—</div><div class="astat-label">No answer</div></div>
+    </div>
+    <div class="answer-dist" id="answerDist"></div>
+  </div>
+  <div class="host-controls">
+    <button class="ctrl-btn" onclick="endGame()">⏹ End game</button>
+    <button class="ctrl-btn" onclick="skipQ()">⏭ Skip</button>
+    <div class="ctrl-spacer"></div>
+    <button class="ctrl-btn" id="revealBtn" onclick="revealAnswer()">👁 Reveal answer</button>
+    <button class="ctrl-btn primary" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next question →</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboardScreen">
+  <div class="lb-header">
+    <h2>🏆 Leaderboard</h2>
+    <p id="lbSubtitle">After question 1</p>
+  </div>
+  <div class="lb-podium" id="lbPodium"></div>
+  <div class="lb-list" id="lbList"></div>
+  <div style="display:flex;gap:12px;margin-top:8px;">
+    <button class="btn btn-ghost" onclick="endGame()">End game</button>
+    <button class="btn btn-primary" id="continueBtn" onclick="continueGame()">Continue →</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameOverScreen">
+  <div class="go-trophy">🏆</div>
+  <h1 class="go-title">Game <span>over!</span></h1>
+  <div class="go-winner">
+    <div class="go-winner-label">🥇 Winner</div>
+    <div class="go-winner-name" id="winnerName">—</div>
+    <div class="go-winner-score" id="winnerScore">—</div>
+  </div>
+  <div class="lb-list" id="finalList" style="max-width:460px;"></div>
+  <div class="go-actions">
+    <button class="btn btn-ghost" onclick="window.location.href='inara-dashboard.html'">← Dashboard</button>
+    <button class="btn btn-primary btn-lg" onclick="playAgain()">▶ Play again</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const QUESTIONS=[
+  {type:'mcq',text:'What is the capital of France?',options:['Paris','London','Berlin','Madrid'],correct:0,time:20},
+  {type:'tf',text:'The Amazon River is the longest river in the world.',correct:'false',time:15},
+  {type:'mcq',text:'Which country has the most natural lakes?',options:['Brazil','Canada','Russia','USA'],correct:1,time:20},
+  {type:'mcq',text:'What is the smallest country in the world by area?',options:['Monaco','San Marino','Vatican City','Liechtenstein'],correct:2,time:25},
+  {type:'tf',text:'Australia is both a country and a continent.',correct:'true',time:15},
+];
+
+const DEMO_PLAYERS=[
+  {name:'Sarah K.',emoji:'😊'},{name:'Marcus T.',emoji:'🎮'},{name:'Nour A.',emoji:'🌟'},
+  {name:'James R.',emoji:'🏆'},{name:'Lena M.',emoji:'🎯'},{name:'Ahmed S.',emoji:'⚡'},
+  {name:'Priya L.',emoji:'🌸'},{name:'Tom W.',emoji:'🎲'},
+];
+
+let players=[];let currentQ=0;let timerInterval=null;let timeLeft=20;let revealed=false;let joinInt=null;
+
+function addDemoPlayers(){
+  if(players.length>=DEMO_PLAYERS.length)return;
+  let i=players.length;
+  joinInt=setInterval(()=>{
+    if(i>=DEMO_PLAYERS.length){clearInterval(joinInt);return;}
+    players.push({...DEMO_PLAYERS[i],score:0});renderChips();i++;
+  },350);
+}
+
+function renderChips(){
+  document.getElementById('playerCount').textContent=players.length;
+  document.getElementById('liveCount').textContent=players.length;
+  document.getElementById('playerChips').innerHTML=players.map((p,i)=>`<div class="player-chip" style="animation-delay:${i*.05}s"><span>${p.emoji}</span>${p.name}</div>`).join('');
+  document.getElementById('startBtn').disabled=players.length<1;
+}
+
+function showScreen(id){
+  ['lobbyScreen','questionScreen','leaderboardScreen','gameOverScreen'].forEach(s=>{
+    const el=document.getElementById(s);
+    el.style.display='none';
+  });
+  document.getElementById(id).style.display='flex';
+  document.getElementById(id).style.flexDirection='column';
+}
+
+function startGame(){
+  clearInterval(joinInt);currentQ=0;
+  showScreen('questionScreen');loadQuestion();
+}
+
+function loadQuestion(){
+  revealed=false;
+  const q=QUESTIONS[currentQ];timeLeft=q.time;
+  document.getElementById('qIndicator').textContent=`Question ${currentQ+1} of ${QUESTIONS.length}`;
+  document.getElementById('progressFill').style.width=`${((currentQ+1)/QUESTIONS.length)*100}%`;
+  document.getElementById('revealBar').classList.remove('show');
+  document.getElementById('revealBtn').style.display='';
+  document.getElementById('nextBtn').style.display='none';
+  renderQuestion(q);
+  clearInterval(timerInterval);
+  updateTimer(timeLeft,q.time);
+  timerInterval=setInterval(()=>{
+    timeLeft--;updateTimer(timeLeft,q.time);
+    if(timeLeft<=0){clearInterval(timerInterval);revealAnswer();}
+  },1000);
+}
+
+function renderQuestion(q){
+  const area=document.getElementById('questionArea');
+  const typeLabel={mcq:'Multiple Choice',tf:'True / False'};
+  let html='';
+  if(q.type==='mcq'){
+    const letters=['A','B','C','D'];
+    const cls=['opt-a','opt-b','opt-c','opt-d'];
+    html=`<div class="options-grid">${q.options.map((o,i)=>`<div class="option-card ${cls[i]}" id="opt${i}"><div class="opt-letter">${letters[i]}</div>${o}</div>`).join('')}</div>`;
+  }else if(q.type==='tf'){
+    html=`<div class="tf-grid"><div class="tf-card tf-true" id="opt-true"><div class="tf-icon">✅</div>True</div><div class="tf-card tf-false" id="opt-false"><div class="tf-icon">❌</div>False</div></div>`;
+  }
+  area.innerHTML=`<div class="q-type-pill">${typeLabel[q.type]||'Question'}</div><div class="q-text-big">${q.text}</div>${html}`;
+}
+
+function updateTimer(t,total){
+  const circ=document.getElementById('timerCircle');
+  const num=document.getElementById('timerNum');
+  const circumference=232;
+  circ.style.strokeDashoffset=circumference-(t/total)*circumference;
+  num.textContent=t;
+  const pct=t/total;
+  const color=pct>.5?'var(--mint)':pct>.25?'var(--sunshine)':'var(--coral)';
+  circ.style.stroke=color;num.style.color=pct>.5?'#fff':color;
+}
+
+function revealAnswer(){
+  if(revealed)return;revealed=true;
+  clearInterval(timerInterval);
+  const q=QUESTIONS[currentQ];
+  if(q.type==='mcq'){
+    q.options.forEach((_,i)=>{
+      const el=document.getElementById('opt'+i);if(!el)return;
+      el.classList.add(i===q.correct?'revealed-correct':'revealed-wrong');
+    });
+    document.getElementById('correctPill').textContent=q.options[q.correct];
+  }else{
+    const te=document.getElementById('opt-true');const fe=document.getElementById('opt-false');
+    if(q.correct==='true'){te&&te.classList.add('revealed-correct');fe&&fe.classList.add('revealed-wrong');}
+    else{fe&&fe.classList.add('revealed-correct');te&&te.classList.add('revealed-wrong');}
+    document.getElementById('correctPill').textContent=q.correct==='true'?'True':'False';
+  }
+  const total=players.length;
+  const correct=Math.floor(total*(0.4+Math.random()*0.4));
+  const wrong=Math.floor((total-correct)*0.8);
+  document.getElementById('correctCount').textContent=correct;
+  document.getElementById('wrongCount').textContent=wrong;
+  document.getElementById('noAnswer').textContent=total-correct-wrong;
+  const colors=['#C4A8FF','#72C3F5','#7DE8C8','#FFD166'];
+  const vals=q.type==='mcq'?[correct,wrong,Math.floor(wrong*.6),total-correct-wrong]:[correct,total-correct,0,0];
+  const maxV=Math.max(...vals,1);
+  const labels=q.type==='mcq'?['A','B','C','D']:['T','F'];
+  document.getElementById('answerDist').innerHTML=labels.map((l,i)=>`<div class="dist-bar-wrap"><div class="dist-bar" style="background:${colors[i]};height:${Math.round((vals[i]/maxV)*38)+4}px;"></div><div class="dist-label">${l}</div></div>`).join('');
+  players.forEach(p=>{if(Math.random()>.45)p.score+=Math.floor(400+Math.random()*600);});
+  document.getElementById('revealBar').classList.add('show');
+  document.getElementById('revealBtn').style.display='none';
+  document.getElementById('nextBtn').style.display='';
+}
+
+function nextQuestion(){currentQ++;currentQ>=QUESTIONS.length?showLeaderboard(true):showLeaderboard(false);}
+function skipQ(){clearInterval(timerInterval);nextQuestion();}
+
+function showLeaderboard(isFinal){
+  showScreen('leaderboardScreen');
+  const sorted=[...players].sort((a,b)=>b.score-a.score);
+  document.getElementById('lbSubtitle').textContent=isFinal?'Final results':`After question ${currentQ}`;
+  document.getElementById('continueBtn').style.display=isFinal?'none':'';
+  const top3=sorted.slice(0,3);
+  const order=[top3[1],top3[0],top3[2]].filter(Boolean);
+  const cls=['p2','p1','p3'];const medals=['🥈','🥇','🥉'];const heights=['56px','80px','40px'];
+  document.getElementById('lbPodium').innerHTML=order.map((p,i)=>`<div class="podium-place ${cls[i]}"><div class="podium-avatar" style="background:rgba(255,255,255,0.07)">${p.emoji}</div><div class="podium-name">${p.name}</div><div class="podium-score">${p.score.toLocaleString()}</div><div class="podium-block" style="height:${heights[i]}">${medals[i]}</div></div>`).join('');
+  document.getElementById('lbList').innerHTML=sorted.slice(3).map((p,i)=>`<div class="lb-row" style="animation-delay:${i*.06}s"><div class="lb-rank">${i+4}</div><div class="lb-av" style="background:rgba(255,255,255,0.07)">${p.emoji}</div><div class="lb-name">${p.name}</div><div class="lb-pts">${p.score.toLocaleString()}</div><div class="lb-delta">↑ +${Math.floor(200+Math.random()*400)}</div></div>`).join('');
+  if(isFinal){
+    document.getElementById('winnerName').textContent=sorted[0]?.name||'—';
+    document.getElementById('winnerScore').textContent=(sorted[0]?.score||0).toLocaleString()+' points';
+    document.getElementById('finalList').innerHTML=sorted.map((p,i)=>`<div class="lb-row" style="animation-delay:${i*.06}s"><div class="lb-rank" style="color:${i===0?'var(--sunshine)':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--muted)'}">${i+1}</div><div class="lb-av" style="background:rgba(255,255,255,0.07)">${p.emoji}</div><div class="lb-name">${p.name}</div><div class="lb-pts">${p.score.toLocaleString()}</div></div>`).join('');
+    setTimeout(()=>{showScreen('gameOverScreen');fireConfetti();},2800);
+  }
+}
+
+function continueGame(){showScreen('questionScreen');loadQuestion();}
+function endGame(){clearInterval(timerInterval);showLeaderboard(true);}
+function playAgain(){players.forEach(p=>p.score=0);currentQ=0;showScreen('lobbyScreen');}
+
+function fireConfetti(){
+  const colors=['#FF8A70','#FFD166','#7DE8C8','#72C3F5','#C4A8FF'];
+  for(let i=0;i<80;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*1.5}s;border-radius:${Math.random()>.5?'50%':'2px'};`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),5000);
+  }
+}
+</script>
+<script>
+// ── SOCKET CONNECTION ──
+const SERVER_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:3000'
+  : window.location.origin;
+
+let socket;
+let roomCode = null;
+let joinedCount = 0;
+let currentQ = 0;
+let totalQuestions = 0;
+let revealed = false;
+
+// Demo questions (used when creating a room from this page directly)
+const DEMO_QUESTIONS = [
+  { text:'What is the capital of France?', type:'Multiple choice', options:['Paris','London','Berlin','Madrid'], correct:0, points:1000, time:20 },
+  { text:'Which is the largest ocean on Earth?', type:'Multiple choice', options:['Atlantic','Indian','Pacific','Arctic'], correct:2, points:1000, time:20 },
+  { text:'The Amazon River is the longest river in the world.', type:'True / False', options:['True','False'], correct:1, points:500, time:15 },
+  { text:'Which country has the most natural lakes?', type:'Multiple choice', options:['USA','Russia','Canada','Brazil'], correct:2, points:1000, time:20 },
+  { text:'What is the capital of Japan?', type:'Multiple choice', options:['Beijing','Seoul','Bangkok','Tokyo'], correct:3, points:1000, time:20 },
+];
+
+function initSocket() {
+  socket = io(SERVER_URL);
+
+  socket.on('connect', () => {
+    console.log('Connected to Inara server');
+    // Auto-create room on connect
+    socket.emit('host_create_room', {
+      gameName: document.getElementById('lobbyGameTitle')?.textContent || 'Inara Quiz',
+      questions: DEMO_QUESTIONS
+    });
+  });
+
+  socket.on('room_created', ({ code }) => {
+    roomCode = code;
+    document.querySelector('.room-code').textContent = code;
+    document.querySelector('.rc-url span').textContent = code;
+    console.log('Room created:', code);
+  });
+
+  socket.on('player_joined', ({ name, emoji, playerCount }) => {
+    joinedCount = playerCount;
+    document.getElementById('playerCount').textContent = playerCount;
+    const chip = document.createElement('div');
+    chip.className = 'player-chip';
+    chip.innerHTML = `<div class="chip-avatar">${emoji}</div>${name}`;
+    document.getElementById('playerAvatars').appendChild(chip);
+  });
+
+  socket.on('player_left', ({ name, playerCount }) => {
+    joinedCount = playerCount;
+    document.getElementById('playerCount').textContent = playerCount;
+  });
+
+  socket.on('answer_update', ({ answerCounts, answeredCount, totalPlayers }) => {
+    updateAnswerBars(answerCounts);
+    document.getElementById('answeredVal').textContent = answeredCount;
+    document.getElementById('totalPlayers2').textContent = totalPlayers;
+    const pct = (answeredCount / totalPlayers) * 100;
+    document.getElementById('answeredFill').style.width = pct + '%';
+  });
+
+  socket.on('answer_revealed', ({ correctIndex, answerCounts, leaderboard }) => {
+    revealed = true;
+    document.getElementById('revealBtn').style.display = 'none';
+    document.getElementById('nextQBtn').style.display = 'inline-flex';
+    updateAnswerBars(answerCounts);
+    const optCards = document.querySelectorAll('.option-card');
+    optCards.forEach((card, i) => {
+      card.classList.add(i === correctIndex ? 'correct' : 'wrong');
+    });
+    renderLeaderboard(leaderboard);
+  });
+
+  socket.on('next_question', ({ questionData }) => {
+    revealed = false;
+    loadQuestion(questionData);
+  });
+
+  socket.on('timer_tick', ({ timeLeft }) => {
+    const circle = document.getElementById('timerCircle');
+    const text = document.getElementById('timerText');
+    if (!circle || !text) return;
+    text.textContent = timeLeft;
+    const circumference = 157;
+    const offset = circumference * (1 - timeLeft / (totalQuestions > 0 ? 20 : 20));
+    circle.style.strokeDashoffset = offset;
+    circle.style.stroke = timeLeft <= 5 ? '#ff4444' : '#FF8A70';
+  });
+
+  socket.on('game_finished', ({ leaderboard }) => {
+    showResults(leaderboard);
+  });
+
+  socket.on('host_error', ({ message }) => {
+    alert(message);
+  });
+
+  socket.on('disconnect', () => {
+    console.log('Disconnected from server');
+  });
+}
+
+// ── HOST ACTIONS ──
+function startGame() {
+  if (!socket || !roomCode) { alert('Not connected to server'); return; }
+  if (joinedCount === 0) { alert('No players have joined yet'); return; }
+  socket.emit('host_start_game');
+  showPhase(2);
+  document.getElementById('lobbyScreen').style.display = 'none';
+  document.getElementById('questionScreen').style.display = 'flex';
+}
+
+function revealAnswer() {
+  if (!socket) return;
+  socket.emit('host_reveal_answer');
+}
+
+function skipQuestion() {
+  if (!socket) return;
+  socket.emit('host_skip_question');
+}
+
+function nextQuestion() {
+  if (!socket) return;
+  document.getElementById('nextQBtn').style.display = 'none';
+  document.getElementById('revealBtn').style.display = 'inline-flex';
+  socket.emit('host_next_question');
+}
+
+function goToDashboard() {
+  if (socket) socket.emit('host_end_game');
+  window.location.href = 'inara-dashboard.html';
+}
+
+// ── RENDER ──
+function loadQuestion(q) {
+  currentQ = q.index;
+  totalQuestions = q.total;
+  revealed = false;
+  document.getElementById('qNumBadge').textContent = `Q ${q.index+1} of ${q.total}`;
+  document.getElementById('qProgressBar').style.width = `${((q.index+1)/q.total)*100}%`;
+  document.getElementById('qTypeLabel').textContent = q.type === 'tf' ? 'True / False' : 'Multiple choice';
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('topPlayerCount').textContent = `${joinedCount} players`;
+  document.getElementById('answeredVal').textContent = '0';
+  document.getElementById('answeredFill').style.width = '0%';
+  document.getElementById('nextQBtn').style.display = 'none';
+  document.getElementById('revealBtn').style.display = 'inline-flex';
+  const labels = ['A','B','C','D'];
+  const optClasses = ['opt-a','opt-b','opt-c','opt-d'];
+  const isTF = q.options.length === 2;
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = q.options.map((opt, i) => `
+    <div class="option-card ${optClasses[i]}" id="opt-${i}">
+      <div class="opt-letter">${labels[i]}</div>
+      <span>${opt}</span>
+    </div>`).join('');
+  ['a','b','c','d'].forEach((l, i) => {
+    const bar = document.getElementById(`bar-${l}`);
+    const cnt = document.getElementById(`cnt-${l}`);
+    const item = bar?.parentElement?.parentElement;
+    if (item) item.style.display = (isTF && i >= 2) ? 'none' : 'flex';
+    if (bar) bar.style.height = '0px';
+    if (cnt) cnt.textContent = '0';
+  });
+  const circle = document.getElementById('timerCircle');
+  if (circle) { circle.style.strokeDashoffset = '0'; circle.style.stroke = '#FF8A70'; }
+  const text = document.getElementById('timerText');
+  if (text) text.textContent = q.time || 20;
+}
+
+function updateAnswerBars(counts) {
+  const labels = ['a','b','c','d'];
+  const max = Math.max(...counts, 1);
+  counts.forEach((count, i) => {
+    const bar = document.getElementById(`bar-${labels[i]}`);
+    const cnt = document.getElementById(`cnt-${labels[i]}`);
+    if (bar) bar.style.height = `${(count/max)*60}px`;
+    if (cnt) cnt.textContent = count;
+  });
+}
+
+function renderLeaderboard(lb) {
+  const el = document.getElementById('fullLeaderboard');
+  if (!el) return;
+  const rankClasses = ['r1','r2','r3'];
+  el.innerHTML = lb.slice(0,8).map((p,i) => `
+    <div class="lb-row">
+      <div class="lb-rank ${rankClasses[i]||'r-rest'}">${i+1}</div>
+      <div style="font-size:18px;">${p.emoji}</div>
+      <div class="lb-name">${p.name}</div>
+      <div class="lb-bar-wrap"><div class="lb-bar-fill" style="width:${(p.score/(lb[0]?.score||1))*100}%;"></div></div>
+      <div class="lb-pts">${p.score.toLocaleString()}</div>
+    </div>`).join('');
+}
+
+function showResults(leaderboard) {
+  showPhase(3);
+  document.getElementById('questionScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'flex';
+  const sorted = leaderboard;
+  const maxScore = sorted[0]?.score || 1;
+  const podiumOrder = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
+  const podiumClasses = ['place-2','place-1','place-3'];
+  const podiumNums = ['2','1','3'];
+  document.getElementById('podium').innerHTML = podiumOrder.map((p,i) => `
+    <div class="podium-place ${podiumClasses[i]}">
+      <div class="podium-player">
+        <div class="podium-emoji">${p.emoji}</div>
+        <div class="podium-name">${p.name}</div>
+        <div class="podium-score">${p.score.toLocaleString()}</div>
+      </div>
+      <div class="podium-block">${podiumNums[i]}</div>
+    </div>`).join('');
+  renderLeaderboard(sorted);
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#FF8A70','#FFD166','#7DE8C8','#72C3F5','#C4A8FF'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `left:${Math.random()*100}%;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.5}s;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+function showPhase(n) {
+  document.querySelectorAll('.phase-dot').forEach((d,i) => {
+    d.classList.remove('active','done');
+    if(i===n-1) d.classList.add('active');
+    else if(i<n-1) d.classList.add('done');
+  });
+}
+
+function copyCode() {
+  const code = document.querySelector('.room-code')?.textContent || 'AX49';
+  navigator.clipboard?.writeText(`playinara.com/join/${code}`).catch(()=>{});
+  const btn = document.querySelector('.rc-copy');
+  if (btn) { btn.textContent = '✅ Copied!'; setTimeout(() => btn.textContent = '📋 Copy link', 2000); }
+}
+
+// ── INIT ──
+// Try to connect to real server; fall back to demo mode if unavailable
+try {
+  initSocket();
+} catch(e) {
+  console.log('Running in demo mode (no server)');
+}
+
+// Demo mode fallback — simulate joins if no server
+setTimeout(() => {
+  if (!roomCode) {
+    console.log('No server detected — running demo mode');
+    roomCode = 'AX49';
+    simulateJoins();
+  }
+}, 2000);
+
+// Demo simulation functions
+let joinInterval;
+const DEMO_PLAYERS = [
+  {name:'Sarah K.',emoji:'😄'},{name:'Marcus T.',emoji:'🎮'},{name:'Nour A.',emoji:'🌙'},
+  {name:'James R.',emoji:'🏆'},{name:'Layla M.',emoji:'⭐'},{name:'Carlos B.',emoji:'🎯'},
+  {name:'Hana S.',emoji:'🌸'},{name:'Omar F.',emoji:'🚀'},
+];
+
+function simulateJoins() {
+  let i = 0;
+  joinInterval = setInterval(() => {
+    if (i >= DEMO_PLAYERS.length) { clearInterval(joinInterval); return; }
+    const p = DEMO_PLAYERS[i++];
+    joinedCount++;
+    document.getElementById('playerCount').textContent = joinedCount;
+    const chip = document.createElement('div');
+    chip.className = 'player-chip';
+    chip.innerHTML = `<div class="chip-avatar">${p.emoji}</div>${p.name}`;
+    document.getElementById('playerAvatars').appendChild(chip);
+  }, 900);
+}
+</script>
+</body>
+</html>

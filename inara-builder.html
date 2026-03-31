@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inara — Game Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #FFF8F0;
+  --bg2: #FFF2E6;
+  --surface: #FFFFFF;
+  --border: #ede8e0;
+  --coral: #FF8A70;
+  --coral-light: rgba(255,138,112,0.10);
+  --coral-mid: rgba(255,138,112,0.22);
+  --sky: #72C3F5;
+  --sky-light: rgba(114,195,245,0.12);
+  --mint: #7DE8C8;
+  --mint-light: rgba(125,232,200,0.12);
+  --sunshine: #FFD166;
+  --sunshine-light: rgba(255,209,102,0.13);
+  --lavender: #C4A8FF;
+  --lavender-light: rgba(196,168,255,0.12);
+  --navy: #2d2d3a;
+  --muted: #a0a0b0;
+  --muted2: #c8c4be;
+  --error: #ff5c5c;
+  --font-display: 'Nunito', sans-serif;
+  --font-body: 'Nunito Sans', sans-serif;
+  --radius-card: 18px;
+  --radius-btn: 100px;
+  --radius-input: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--navy);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* CURSOR */
+.cursor { width: 10px; height: 10px; background: var(--coral); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .18s, height .18s; }
+.cursor-ring { width: 32px; height: 32px; border: 1.5px solid var(--coral); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); opacity: 0.4; transition: width .2s, height .2s, opacity .2s; }
+
+/* TOP BAR */
+.builder-top {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 24px;
+  height: 60px;
+  position: sticky; top: 0; z-index: 300;
+}
+.top-logo {
+  display: flex; align-items: center; gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 18px;
+  color: var(--navy); letter-spacing: -0.5px;
+  margin-right: 8px;
+}
+.top-divider { width: 1px; height: 24px; background: var(--border); }
+.game-title-input {
+  background: none; border: none; outline: none;
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 16px;
+  color: var(--navy); width: 260px;
+  padding: 6px 10px; border-radius: 8px;
+  cursor: none;
+  transition: background .2s;
+}
+.game-title-input:hover { background: var(--bg); }
+.game-title-input:focus { background: var(--bg2); }
+.top-spacer { flex: 1; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+
+.btn {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 13px;
+  padding: 8px 18px;
+  border-radius: var(--radius-btn);
+  border: none; cursor: none;
+  transition: all .2s;
+  display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none;
+}
+.btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+.btn-ghost:hover { color: var(--navy); border-color: var(--muted2); }
+.btn-sky { background: var(--sky-light); color: #3a8fd4; border: 1.5px solid rgba(114,195,245,0.3); }
+.btn-sky:hover { background: rgba(114,195,245,0.2); }
+.btn-primary { background: var(--coral); color: #fff; }
+.btn-primary:hover { background: #ff7255; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255,138,112,0.3); }
+.btn-mint { background: var(--mint-light); color: #2aa882; border: 1.5px solid rgba(125,232,200,0.3); }
+.btn-mint:hover { background: rgba(125,232,200,0.22); }
+
+.save-status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); }
+
+/* MAIN LAYOUT */
+.builder-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* LEFT — QUESTION LIST */
+.q-sidebar {
+  width: 280px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.q-sidebar-top {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.q-sidebar-title {
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 14px;
+  color: var(--navy); margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.q-count {
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 100px;
+}
+.btn-add-q {
+  width: 100%; padding: 10px;
+  background: var(--coral-light);
+  border: 1.5px dashed rgba(255,138,112,0.35);
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 13px;
+  color: var(--coral); cursor: none;
+  transition: all .2s; text-align: center;
+}
+.btn-add-q:hover { background: var(--coral-mid); }
+
+.q-list {
+  flex: 1; overflow-y: auto; padding: 12px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.q-list::-webkit-scrollbar { width: 4px; }
+.q-list::-webkit-scrollbar-track { background: transparent; }
+.q-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.q-item {
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  padding: 11px 13px;
+  cursor: none;
+  transition: all .18s;
+  background: var(--surface);
+  position: relative;
+}
+.q-item:hover { border-color: var(--coral-mid); background: var(--bg); }
+.q-item.active { border-color: var(--coral); background: var(--coral-light); }
+.q-item-num {
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.q-type-chip {
+  font-size: 9px; font-weight: 700;
+  padding: 1px 7px; border-radius: 100px;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.chip-mcq { background: var(--lavender-light); color: #7b56d4; }
+.chip-tf { background: var(--sky-light); color: #3a8fd4; }
+.chip-fill { background: var(--mint-light); color: #2aa882; }
+.chip-pic { background: var(--sunshine-light); color: #c4963a; }
+.chip-speed { background: var(--coral-light); color: var(--coral); }
+
+.q-item-text {
+  font-size: 13px; font-weight: 600; color: var(--navy);
+  line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.q-item-text.empty { color: var(--muted); font-style: italic; font-weight: 400; }
+.q-item-delete {
+  position: absolute; top: 8px; right: 8px;
+  width: 20px; height: 20px;
+  border-radius: 50%; background: none; border: none;
+  color: var(--muted2); font-size: 12px;
+  display: none; align-items: center; justify-content: center;
+  cursor: none; transition: all .15s;
+}
+.q-item:hover .q-item-delete { display: flex; }
+.q-item-delete:hover { background: rgba(255,92,92,0.1); color: var(--error); }
+
+/* CENTER — EDITOR */
+.q-editor {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.q-editor::-webkit-scrollbar { width: 4px; }
+.q-editor::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.editor-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 28px;
+}
+
+/* QUESTION TYPE SELECTOR */
+.type-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+.type-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 16px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-size: 12px; font-weight: 700;
+  color: var(--muted); cursor: none;
+  transition: all .18s;
+}
+.type-btn:hover { border-color: var(--muted2); color: var(--navy); }
+.type-btn.active { border-color: var(--coral); background: var(--coral-light); color: var(--coral); }
+.type-btn .t-icon { font-size: 15px; }
+
+/* QUESTION INPUT */
+.section-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 10px;
+}
+.q-input {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 18px;
+  color: var(--navy); outline: none; cursor: none;
+  resize: none; line-height: 1.4;
+  transition: border-color .2s, box-shadow .2s;
+}
+.q-input::placeholder { color: var(--muted); font-weight: 600; }
+.q-input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px var(--coral-light); background: var(--surface); }
+
+/* ANSWERS SECTION */
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.answer-wrap {
+  position: relative;
+}
+.answer-input {
+  width: 100%; padding: 14px 16px 14px 46px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-body);
+  font-size: 14px; font-weight: 500;
+  color: var(--navy); outline: none; cursor: none;
+  transition: all .2s;
+}
+.answer-input::placeholder { color: var(--muted); }
+.answer-input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px var(--coral-light); background: var(--surface); }
+.answer-input.correct { border-color: var(--mint); background: var(--mint-light); box-shadow: 0 0 0 3px rgba(125,232,200,0.15); }
+
+.answer-label {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  width: 22px; height: 22px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 12px;
+  pointer-events: none;
+}
+.lbl-a { background: var(--lavender-light); color: #7b56d4; }
+.lbl-b { background: var(--sky-light); color: #3a8fd4; }
+.lbl-c { background: var(--mint-light); color: #2aa882; }
+.lbl-d { background: var(--sunshine-light); color: #c4963a; }
+
+.correct-check {
+  position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%);
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; cursor: none;
+  transition: all .2s;
+}
+.correct-check:hover { border-color: var(--mint); background: var(--mint-light); }
+.correct-check.checked { border-color: var(--mint); background: var(--mint); color: #fff; }
+
+/* TRUE / FALSE */
+.tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tf-btn {
+  padding: 20px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 20px;
+  cursor: none; transition: all .2s;
+  text-align: center; display: flex;
+  flex-direction: column; align-items: center; gap: 6px;
+}
+.tf-btn .tf-icon { font-size: 32px; }
+.tf-btn:hover { transform: translateY(-2px); }
+.tf-btn.selected-true { border-color: var(--mint); background: var(--mint-light); color: #2aa882; box-shadow: 0 4px 16px rgba(125,232,200,0.2); }
+.tf-btn.selected-false { border-color: var(--error); background: rgba(255,92,92,0.08); color: var(--error); box-shadow: 0 4px 16px rgba(255,92,92,0.12); }
+
+/* FILL IN BLANK */
+.fill-preview {
+  padding: 18px 20px;
+  background: var(--bg);
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  font-family: var(--font-display);
+  font-size: 16px; font-weight: 700;
+  color: var(--navy); line-height: 1.6;
+  margin-bottom: 14px;
+}
+.fill-blank {
+  display: inline-block;
+  min-width: 120px; height: 28px;
+  background: var(--coral-light);
+  border-bottom: 2.5px solid var(--coral);
+  border-radius: 4px 4px 0 0;
+  margin: 0 4px;
+  vertical-align: middle;
+}
+.fill-answer-input {
+  width: 100%; padding: 13px 16px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-body);
+  font-size: 14px; color: var(--navy);
+  outline: none; cursor: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.fill-answer-input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px var(--coral-light); background: var(--surface); }
+
+/* SETTINGS */
+.settings-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.setting-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 120px; }
+.setting-group label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.setting-select {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-body);
+  font-size: 13px; font-weight: 500;
+  color: var(--navy); outline: none; cursor: none;
+  transition: border-color .2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a0a0b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+.setting-select:focus { border-color: var(--coral); }
+
+/* POINTS DISPLAY */
+.points-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--sunshine-light);
+  border: 1.5px solid rgba(255,209,102,0.3);
+  color: #c4963a;
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 800;
+  padding: 6px 14px; border-radius: 100px;
+}
+
+/* IMAGE UPLOAD */
+.image-upload {
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  text-align: center;
+  cursor: none; transition: all .2s;
+  background: var(--bg);
+}
+.image-upload:hover { border-color: var(--coral-mid); background: var(--coral-light); }
+.image-upload .up-icon { font-size: 32px; margin-bottom: 8px; }
+.image-upload p { font-size: 13px; color: var(--muted); }
+.image-upload span { font-size: 12px; color: var(--coral); font-weight: 700; }
+
+/* RIGHT PANEL — SETTINGS */
+.r-panel {
+  width: 260px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto; padding: 20px 16px;
+}
+.r-panel::-webkit-scrollbar { width: 4px; }
+.r-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.r-section { margin-bottom: 24px; }
+.r-section-title {
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 13px;
+  color: var(--navy); margin-bottom: 12px;
+}
+
+/* TOGGLE */
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label-wrap { flex: 1; }
+.toggle-lbl { font-size: 13px; font-weight: 600; color: var(--navy); }
+.toggle-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.mini-toggle {
+  width: 38px; height: 22px;
+  background: var(--border);
+  border-radius: 100px;
+  position: relative; cursor: none;
+  transition: background .2s; flex-shrink: 0; margin-left: 12px;
+}
+.mini-toggle.on { background: var(--coral); }
+.mini-knob {
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px; left: 3px;
+  transition: transform .2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.mini-toggle.on .mini-knob { transform: translateX(16px); }
+
+/* GAME COVER */
+.cover-upload {
+  width: 100%; aspect-ratio: 16/9;
+  background: linear-gradient(135deg, var(--coral-light), var(--lavender-light));
+  border: 1.5px dashed var(--border);
+  border-radius: 14px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: none; transition: all .2s; gap: 6px;
+}
+.cover-upload:hover { border-color: var(--coral-mid); }
+.cover-upload .cu-icon { font-size: 28px; }
+.cover-upload p { font-size: 12px; color: var(--muted); }
+.cover-upload span { font-size: 11px; color: var(--coral); font-weight: 700; }
+
+/* COLOR PICKER ROW */
+.color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  cursor: none; border: 2px solid transparent;
+  transition: transform .15s, border-color .15s;
+}
+.color-dot:hover { transform: scale(1.15); }
+.color-dot.selected { border-color: var(--navy); transform: scale(1.1); }
+
+/* BOTTOM NAV BAR */
+.editor-bottom {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 32px;
+  display: flex; align-items: center; gap: 12px;
+}
+.q-nav-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; cursor: none;
+  transition: all .18s;
+}
+.q-nav-btn:hover { border-color: var(--muted2); background: var(--bg); }
+.q-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.q-position {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 13px; color: var(--muted);
+}
+.progress-bar {
+  flex: 1; height: 5px;
+  background: var(--border); border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--coral);
+  border-radius: 3px; transition: width .3s;
+}
+
+/* EMPTY EDITOR */
+.empty-editor {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; gap: 14px; padding: 40px;
+}
+.empty-editor .e-icon { font-size: 56px; }
+.empty-editor h3 { font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--navy); }
+.empty-editor p { font-size: 14px; color: var(--muted); max-width: 300px; line-height: 1.6; }
+
+/* AI BUTTON */
+.ai-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 18px;
+  background: linear-gradient(135deg, var(--lavender-light), var(--sky-light));
+  border: 1.5px solid rgba(196,168,255,0.35);
+  border-radius: 100px;
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 12px;
+  color: #7b56d4; cursor: none;
+  transition: all .2s;
+}
+.ai-btn:hover { background: linear-gradient(135deg, rgba(196,168,255,0.22), rgba(114,195,245,0.2)); transform: translateY(-1px); }
+.ai-btn .ai-icon { font-size: 15px; }
+
+/* NOTIFICATION TOAST */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--navy); color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 13px;
+  padding: 12px 24px; border-radius: 100px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  z-index: 9000; transition: transform .3s;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 960px) {
+  .q-sidebar { width: 220px; }
+  .r-panel { display: none; }
+}
+@media (max-width: 700px) {
+  .q-sidebar { display: none; }
+  .q-editor { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- TOP BAR -->
+<div class="builder-top">
+  <a href="inara-dashboard.html" class="top-logo">
+    <svg width="20" height="26" viewBox="0 0 48 60" fill="none">
+      <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+      <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="3" stroke-linecap="round"/>
+      <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+      <line x1="3" y1="30" x2="-4" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="45" y1="30" x2="52" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    inara
+  </a>
+  <div class="top-divider"></div>
+  <input class="game-title-input" id="gameTitle" type="text" value="World Geography Quiz" placeholder="Name your game..."/>
+  <div class="top-spacer"></div>
+  <div class="save-status" id="saveStatus">
+    <span class="save-dot"></span> Saved
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-ghost" onclick="previewGame()">👁 Preview</button>
+    <button class="ai-btn" onclick="openAI()"><span class="ai-icon">🤖</span> AI Generate</button>
+    <button class="btn btn-primary" onclick="launchGame()">▶ Launch game</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="builder-body">
+
+  <!-- LEFT — QUESTION LIST -->
+  <div class="q-sidebar">
+    <div class="q-sidebar-top">
+      <div class="q-sidebar-title">
+        Questions
+        <span class="q-count" id="qCount">3 questions</span>
+      </div>
+      <button class="btn-add-q" onclick="addQuestion()">+ Add question</button>
+    </div>
+    <div class="q-list" id="qList">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- CENTER — EDITOR -->
+  <div class="q-editor" id="qEditor">
+    <!-- Rendered by JS -->
+  </div>
+
+  <!-- RIGHT — SETTINGS PANEL -->
+  <div class="r-panel">
+
+    <!-- GAME COVER -->
+    <div class="r-section">
+      <div class="r-section-title">Game cover</div>
+      <div class="cover-upload">
+        <div class="cu-icon">🖼️</div>
+        <p>Upload cover image</p>
+        <span>Click to browse</span>
+      </div>
+    </div>
+
+    <!-- GAME COLOR -->
+    <div class="r-section">
+      <div class="r-section-title">Accent color</div>
+      <div class="color-row">
+        <div class="color-dot selected" style="background:#FF8A70;" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#72C3F5;" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#7DE8C8;" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#FFD166;" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#C4A8FF;" onclick="selectColor(this)"></div>
+        <div class="color-dot" style="background:#2d2d3a;" onclick="selectColor(this)"></div>
+      </div>
+    </div>
+
+    <!-- GAME SETTINGS -->
+    <div class="r-section">
+      <div class="r-section-title">Game settings</div>
+      <div class="toggle-row">
+        <div class="toggle-label-wrap">
+          <div class="toggle-lbl">Shuffle questions</div>
+          <div class="toggle-sub">Randomize order</div>
+        </div>
+        <div class="mini-toggle on" onclick="this.classList.toggle('on')"><div class="mini-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label-wrap">
+          <div class="toggle-lbl">Shuffle answers</div>
+          <div class="toggle-sub">Randomize options</div>
+        </div>
+        <div class="mini-toggle on" onclick="this.classList.toggle('on')"><div class="mini-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label-wrap">
+          <div class="toggle-lbl">Show leaderboard</div>
+          <div class="toggle-sub">After each question</div>
+        </div>
+        <div class="mini-toggle on" onclick="this.classList.toggle('on')"><div class="mini-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label-wrap">
+          <div class="toggle-lbl">Allow late join</div>
+          <div class="toggle-sub">Mid-game entry</div>
+        </div>
+        <div class="mini-toggle" onclick="this.classList.toggle('on')"><div class="mini-knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label-wrap">
+          <div class="toggle-lbl">Show correct answer</div>
+          <div class="toggle-sub">After each question</div>
+        </div>
+        <div class="mini-toggle on" onclick="this.classList.toggle('on')"><div class="mini-knob"></div></div>
+      </div>
+    </div>
+
+    <!-- VISIBILITY -->
+    <div class="r-section">
+      <div class="r-section-title">Visibility</div>
+      <select class="setting-select" style="width:100%;">
+        <option>Private — only me</option>
+        <option>Unlisted — shareable link</option>
+        <option>Public — everyone</option>
+      </select>
+    </div>
+
+    <!-- LANGUAGE -->
+    <div class="r-section">
+      <div class="r-section-title">Language</div>
+      <select class="setting-select" style="width:100%;">
+        <option>English</option>
+        <option>Arabic</option>
+        <option>French</option>
+        <option>Spanish</option>
+        <option>German</option>
+        <option>Portuguese</option>
+        <option>Turkish</option>
+      </select>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="editor-bottom">
+  <button class="q-nav-btn" id="prevBtn" onclick="prevQ()" disabled>←</button>
+  <span class="q-position" id="qPosition">Q 1 of 3</span>
+  <button class="q-nav-btn" id="nextBtn" onclick="nextQ()">→</button>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:33%;"></div>
+  </div>
+  <span class="save-status"><span class="save-dot"></span> <span id="bottomSave">All changes saved</span></span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Game launched! Share your room code.</div>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function a(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(a); })();
+function addHover(el){
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='48px'; ring.style.height='48px'; ring.style.opacity='.7'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.opacity='.4'; });
+}
+
+// DATA
+let questions = [
+  { id:1, type:'mcq', text:'What is the capital of France?', answers:['Paris','London','Berlin','Madrid'], correct:0, points:1000, time:20 },
+  { id:2, type:'tf', text:'The Great Wall of China is visible from space.', correct:'false', points:500, time:15 },
+  { id:3, type:'fill', text:'The Amazon River flows through _____.', answer:'Brazil', points:1000, time:25 },
+];
+let currentQ = 0;
+
+const typeLabels = { mcq:'Multiple Choice', tf:'True / False', fill:'Fill in Blank', pic:'Picture Round', speed:'Speed Round' };
+const typeChips = { mcq:'chip-mcq', tf:'chip-tf', fill:'chip-fill', pic:'chip-pic', speed:'chip-speed' };
+const typeIcons = { mcq:'🔵', tf:'✅', fill:'✏️', pic:'🖼️', speed:'⚡' };
+
+function renderSidebar() {
+  const list = document.getElementById('qList');
+  list.innerHTML = '';
+  questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-item' + (i === currentQ ? ' active' : '');
+    div.innerHTML = `
+      <div class="q-item-num">
+        Q${i+1}
+        <span class="q-type-chip ${typeChips[q.type]}">${typeLabels[q.type]}</span>
+      </div>
+      <div class="q-item-text ${q.text ? '' : 'empty'}">${q.text || 'No question text yet...'}</div>
+      <button class="q-item-delete" onclick="deleteQ(event,${i})">✕</button>
+    `;
+    div.addEventListener('click', () => { currentQ = i; render(); });
+    addHover(div);
+    list.appendChild(div);
+  });
+  document.getElementById('qCount').textContent = `${questions.length} question${questions.length!==1?'s':''}`;
+  document.getElementById('qPosition').textContent = `Q ${currentQ+1} of ${questions.length}`;
+  const pct = ((currentQ+1)/questions.length)*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('prevBtn').disabled = currentQ === 0;
+  document.getElementById('nextBtn').disabled = currentQ === questions.length - 1;
+}
+
+function renderEditor() {
+  const editor = document.getElementById('qEditor');
+  const q = questions[currentQ];
+  if(!q){ editor.innerHTML = '<div class="empty-editor"><div class="e-icon">🎮</div><h3>No questions yet</h3><p>Click "Add question" to start building your game.</p></div>'; return; }
+
+  let answerHTML = '';
+  if(q.type === 'mcq') {
+    const labels = ['A','B','C','D'];
+    const lblClass = ['lbl-a','lbl-b','lbl-c','lbl-d'];
+    answerHTML = `
+      <div class="editor-card">
+        <div class="section-label">Answer options — click ✓ to mark correct</div>
+        <div class="answers-grid">
+          ${q.answers.map((ans,i) => `
+            <div class="answer-wrap">
+              <span class="answer-label ${lblClass[i]}">${labels[i]}</span>
+              <input class="answer-input ${q.correct===i?'correct':''}" 
+                value="${ans}" 
+                placeholder="Answer ${labels[i]}..."
+                onchange="updateAnswer(${i}, this.value)"
+                id="ans${i}"/>
+              <div class="correct-check ${q.correct===i?'checked':''}" onclick="setCorrect(${i})">${q.correct===i?'✓':''}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  } else if(q.type === 'tf') {
+    answerHTML = `
+      <div class="editor-card">
+        <div class="section-label">Correct answer</div>
+        <div class="tf-grid">
+          <button class="tf-btn ${q.correct==='true'?'selected-true':''}" onclick="setTF('true')">
+            <span class="tf-icon">✅</span>True
+          </button>
+          <button class="tf-btn ${q.correct==='false'?'selected-false':''}" onclick="setTF('false')">
+            <span class="tf-icon">❌</span>False
+          </button>
+        </div>
+      </div>`;
+  } else if(q.type === 'fill') {
+    answerHTML = `
+      <div class="editor-card">
+        <div class="section-label">Fill in the blank preview</div>
+        <div class="fill-preview">${q.text ? q.text.replace('_____','<span class="fill-blank"></span>') : 'Enter a question with _____ for the blank'}</div>
+        <div class="section-label">Correct answer</div>
+        <input class="fill-answer-input" value="${q.answer||''}" placeholder="Type the correct answer..." oninput="questions[currentQ].answer=this.value; autoSave();"/>
+      </div>`;
+  } else if(q.type === 'pic') {
+    answerHTML = `
+      <div class="editor-card">
+        <div class="section-label">Question image</div>
+        <div class="image-upload">
+          <div class="up-icon">🖼️</div>
+          <p>Drag and drop an image here</p>
+          <span>or click to browse</span>
+        </div>
+      </div>
+      <div class="editor-card">
+        <div class="section-label">Answer options</div>
+        <div class="answers-grid">
+          ${['A','B','C','D'].map((l,i)=>`
+            <div class="answer-wrap">
+              <span class="answer-label ${['lbl-a','lbl-b','lbl-c','lbl-d'][i]}">${l}</span>
+              <input class="answer-input ${(q.correct||0)===i?'correct':''}" placeholder="Answer ${l}..." />
+              <div class="correct-check ${(q.correct||0)===i?'checked':''}" onclick="setCorrect(${i})">${(q.correct||0)===i?'✓':''}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  } else if(q.type === 'speed') {
+    answerHTML = `
+      <div class="editor-card">
+        <div class="section-label">Speed round — first correct answer wins full points</div>
+        <div class="answers-grid">
+          ${['A','B','C','D'].map((l,i)=>`
+            <div class="answer-wrap">
+              <span class="answer-label ${['lbl-a','lbl-b','lbl-c','lbl-d'][i]}">${l}</span>
+              <input class="answer-input ${(q.correct||0)===i?'correct':''}" placeholder="Answer ${l}..." />
+              <div class="correct-check ${(q.correct||0)===i?'checked':''}" onclick="setCorrect(${i})">${(q.correct||0)===i?'✓':''}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  editor.innerHTML = `
+    <!-- TYPE SELECTOR -->
+    <div class="editor-card">
+      <div class="section-label">Question type</div>
+      <div class="type-selector">
+        ${Object.entries(typeLabels).map(([k,v])=>`
+          <button class="type-btn ${q.type===k?'active':''}" onclick="setType('${k}')">
+            <span class="t-icon">${typeIcons[k]}</span>${v}
+          </button>`).join('')}
+      </div>
+    </div>
+
+    <!-- QUESTION TEXT -->
+    <div class="editor-card">
+      <div class="section-label">Question ${currentQ+1}</div>
+      <textarea class="q-input" rows="2" placeholder="Type your question here..." 
+        oninput="questions[currentQ].text=this.value; syncSidebar(); autoSave();">${q.text||''}</textarea>
+    </div>
+
+    <!-- ANSWERS -->
+    ${answerHTML}
+
+    <!-- SETTINGS -->
+    <div class="editor-card">
+      <div class="section-label">Question settings</div>
+      <div class="settings-row">
+        <div class="setting-group">
+          <label>Time limit</label>
+          <select class="setting-select" onchange="questions[currentQ].time=parseInt(this.value); autoSave();">
+            ${[5,10,15,20,30,45,60,90,120].map(t=>`<option value="${t}" ${q.time===t?'selected':''}>${t} sec</option>`).join('')}
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Points</label>
+          <select class="setting-select" onchange="questions[currentQ].points=parseInt(this.value); autoSave();">
+            ${[0,100,250,500,1000,2000].map(p=>`<option value="${p}" ${q.points===p?'selected':''}>${p===0?'No points':p+' pts'}</option>`).join('')}
+          </select>
+        </div>
+        <div class="setting-group" style="justify-content:flex-end;padding-top:20px;">
+          <span class="points-badge">⭐ ${q.points} pts · ⏱ ${q.time}s</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.type-btn,.q-input,.answer-input,.correct-check,.tf-btn,.fill-answer-input,.setting-select,.image-upload').forEach(addHover);
+}
+
+function render() {
+  renderSidebar();
+  renderEditor();
+}
+
+// Actions
+function setType(type) {
+  const q = questions[currentQ];
+  q.type = type;
+  if(type==='mcq'&&!q.answers) q.answers=['','','',''];
+  if(type==='mcq'&&q.correct===undefined) q.correct=0;
+  if(type==='tf'&&!q.correct) q.correct='true';
+  if(type==='fill'&&!q.answer) q.answer='';
+  autoSave(); render();
+}
+
+function setCorrect(i) {
+  questions[currentQ].correct = i;
+  autoSave(); renderEditor();
+}
+
+function setTF(val) {
+  questions[currentQ].correct = val;
+  autoSave(); renderEditor();
+}
+
+function updateAnswer(i, val) {
+  questions[currentQ].answers[i] = val;
+  autoSave();
+}
+
+function syncSidebar() {
+  document.querySelectorAll('.q-item')[currentQ]?.querySelector('.q-item-text')
+    ?.classList.toggle('empty', !questions[currentQ].text);
+  if(document.querySelectorAll('.q-item')[currentQ])
+    document.querySelectorAll('.q-item')[currentQ].querySelector('.q-item-text').textContent
+      = questions[currentQ].text || 'No question text yet...';
+}
+
+function addQuestion() {
+  questions.push({ id: Date.now(), type:'mcq', text:'', answers:['','','',''], correct:0, points:1000, time:20 });
+  currentQ = questions.length - 1;
+  autoSave(); render();
+}
+
+function deleteQ(e, i) {
+  e.stopPropagation();
+  if(questions.length === 1){ showToast('⚠️ You need at least one question'); return; }
+  questions.splice(i, 1);
+  if(currentQ >= questions.length) currentQ = questions.length - 1;
+  autoSave(); render();
+}
+
+function prevQ() { if(currentQ>0){ currentQ--; render(); } }
+function nextQ() { if(currentQ<questions.length-1){ currentQ++; render(); } }
+
+// Auto save simulation
+let saveTimer;
+function autoSave() {
+  clearTimeout(saveTimer);
+  document.getElementById('saveStatus').innerHTML = '<span class="save-dot" style="background:var(--sunshine)"></span> Saving...';
+  document.getElementById('bottomSave').textContent = 'Saving...';
+  saveTimer = setTimeout(()=>{
+    document.getElementById('saveStatus').innerHTML = '<span class="save-dot"></span> Saved';
+    document.getElementById('bottomSave').textContent = 'All changes saved';
+  }, 800);
+}
+
+// Color picker
+function selectColor(el) {
+  document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function launchGame() {
+  showToast('▶ Game launched! Share your room code: AX49');
+}
+
+function previewGame() {
+  showToast('👁 Preview mode coming soon');
+}
+
+function openAI() {
+  window.location.href='inara-ai.html';
+}
+
+// Game title auto save
+document.getElementById('gameTitle').addEventListener('input', autoSave);
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowLeft' && !e.target.matches('input,textarea,select')) prevQ();
+  if(e.key==='ArrowRight' && !e.target.matches('input,textarea,select')) nextQ();
+});
+
+// Init
+render();
+  function comingSoon() {
+    const t = document.createElement('div');
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2d2d3a;color:#fff;font-family:Nunito,sans-serif;font-weight:700;font-size:13px;padding:12px 24px;border-radius:100px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:9999;';
+    t.textContent = '🚧 Coming soon — we are building this!';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+</script>
+</body>
+</html>

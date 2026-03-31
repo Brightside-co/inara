@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inara — Reset your password</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #FFF8F0;
+  --bg2: #FFF2E6;
+  --surface: #FFFFFF;
+  --border: #ede8e0;
+  --coral: #FF8A70;
+  --coral-light: rgba(255,138,112,0.10);
+  --sky: #72C3F5;
+  --sky-light: rgba(114,195,245,0.12);
+  --mint: #7DE8C8;
+  --mint-light: rgba(125,232,200,0.12);
+  --sunshine: #FFD166;
+  --lavender: #C4A8FF;
+  --navy: #2d2d3a;
+  --muted: #a0a0b0;
+  --muted2: #c8c4be;
+  --error: #ff5c5c;
+  --font-display: 'Nunito', sans-serif;
+  --font-body: 'Nunito Sans', sans-serif;
+  --radius-btn: 100px;
+  --radius-input: 12px;
+  --radius-card: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--navy);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* CURSOR */
+.cursor { width: 10px; height: 10px; background: var(--coral); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .18s, height .18s; }
+.cursor-ring { width: 32px; height: 32px; border: 1.5px solid var(--coral); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); opacity: 0.4; transition: width .2s, height .2s, opacity .2s; }
+
+/* BACKGROUND BLOBS */
+.blob { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+.blob-1 { width: 500px; height: 400px; background: rgba(255,209,102,0.14); top: -120px; right: -100px; }
+.blob-2 { width: 400px; height: 400px; background: rgba(255,138,112,0.1); bottom: -80px; left: -80px; }
+.blob-3 { width: 300px; height: 300px; background: rgba(114,195,245,0.08); top: 40%; right: 5%; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 48px; z-index: 100;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 20px;
+  color: var(--navy); letter-spacing: -0.5px;
+}
+.back-link {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600;
+  color: var(--muted); text-decoration: none;
+  transition: color .2s;
+}
+.back-link:hover { color: var(--navy); }
+
+/* CARD */
+.card-wrap {
+  width: 100%; max-width: 460px;
+  padding: 24px;
+  position: relative; z-index: 2;
+  animation: fadeUp .5s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* STEP INDICATOR */
+.steps {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 36px; justify-content: center;
+}
+.step-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border); transition: all .3s;
+}
+.step-dot.active { background: var(--coral); width: 24px; border-radius: 4px; }
+.step-dot.done { background: var(--mint); }
+
+/* ICON */
+.page-icon {
+  width: 72px; height: 72px;
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 24px;
+  transition: all .4s;
+}
+
+/* HEADINGS */
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 28px;
+  letter-spacing: -0.8px; color: var(--navy);
+  text-align: center; margin-bottom: 8px;
+}
+.page-desc {
+  font-size: 14px; color: var(--muted);
+  text-align: center; line-height: 1.65;
+  margin-bottom: 32px; max-width: 340px;
+  margin-left: auto; margin-right: auto;
+}
+.page-desc strong { color: var(--navy); font-weight: 700; }
+
+/* FORM */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field label { font-size: 12px; font-weight: 700; color: var(--navy); letter-spacing: .02em; }
+.field input {
+  padding: 14px 16px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-body);
+  font-size: 14px; color: var(--navy);
+  outline: none; cursor: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input::placeholder { color: var(--muted); }
+.field input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,138,112,0.12); }
+.field input.error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(255,92,92,0.1); }
+.field-error { font-size: 11px; color: var(--error); font-weight: 600; display: none; margin-top: 4px; }
+.field-error.show { display: block; }
+
+/* NEW PASSWORD FIELDS */
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 48px; }
+.pw-toggle {
+  position: absolute; right: 14px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none; cursor: none;
+  color: var(--muted); font-size: 15px; padding: 4px;
+  transition: color .2s;
+}
+.pw-toggle:hover { color: var(--navy); }
+
+/* PASSWORD STRENGTH */
+.pw-bars { display: flex; gap: 4px; margin-top: 8px; margin-bottom: 4px; }
+.pw-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background .3s; }
+.pw-bar.weak { background: var(--error); }
+.pw-bar.fair { background: var(--sunshine); }
+.pw-bar.good { background: var(--sky); }
+.pw-bar.strong { background: var(--mint); }
+.pw-strength-label { font-size: 11px; color: var(--muted); }
+
+/* BUTTONS */
+.btn-primary {
+  width: 100%; padding: 15px;
+  background: var(--coral); color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 16px;
+  border: none; border-radius: var(--radius-btn);
+  cursor: none; transition: all .2s;
+  letter-spacing: -0.2px; margin-bottom: 16px;
+}
+.btn-primary:hover { background: #ff7255; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255,138,112,0.35); }
+.btn-primary:disabled { background: var(--muted2); box-shadow: none; transform: none; cursor: not-allowed; }
+
+.btn-ghost {
+  width: 100%; padding: 13px;
+  background: transparent; color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-btn);
+  cursor: none; transition: all .2s; text-align: center;
+  text-decoration: none; display: block;
+}
+.btn-ghost:hover { color: var(--navy); border-color: var(--muted2); }
+
+/* RESEND */
+.resend-row {
+  text-align: center; font-size: 13px; color: var(--muted);
+  margin-top: 12px;
+}
+.resend-btn {
+  background: none; border: none; color: var(--coral);
+  font-weight: 700; font-size: 13px; cursor: none;
+  font-family: var(--font-body); transition: opacity .2s;
+}
+.resend-btn:hover { opacity: 0.75; }
+.resend-btn:disabled { color: var(--muted); cursor: not-allowed; }
+.resend-count { color: var(--coral); font-weight: 700; }
+
+/* OTP INPUT */
+.otp-row {
+  display: flex; gap: 10px; justify-content: center;
+  margin-bottom: 24px;
+}
+.otp-input {
+  width: 52px; height: 60px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 24px;
+  color: var(--navy); text-align: center;
+  outline: none; cursor: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.otp-input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,138,112,0.12); }
+.otp-input.filled { border-color: var(--coral); background: var(--coral-light); }
+.otp-input.error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(255,92,92,0.1); }
+
+/* OTP ERROR */
+.otp-error {
+  text-align: center; font-size: 12px; color: var(--error);
+  font-weight: 600; margin-bottom: 16px; display: none;
+}
+.otp-error.show { display: block; }
+
+/* SUCCESS CHECKMARK */
+.success-ring {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--mint-light);
+  border: 2px solid rgba(125,232,200,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; margin: 0 auto 24px;
+  animation: popIn .4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* PANELS */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* SECURITY NOTE */
+.security-note {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--sky-light);
+  border: 1px solid rgba(114,195,245,0.25);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 16px;
+}
+.security-note span { font-size: 14px; }
+.security-note p { font-size: 12px; color: #3a8fd4; line-height: 1.5; font-weight: 500; }
+
+@media (max-width: 500px) {
+  nav { padding: 16px 24px; }
+  .card-wrap { padding: 16px; }
+  .otp-input { width: 44px; height: 52px; font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="inara-landing.html" class="nav-logo">
+    <svg width="24" height="30" viewBox="0 0 48 60" fill="none">
+      <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+      <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="3" stroke-linecap="round"/>
+      <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+      <line x1="3" y1="30" x2="-4" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="45" y1="30" x2="52" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="9" y1="15" x2="4" y2="10" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+      <line x1="39" y1="15" x2="44" y2="10" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    inara
+  </a>
+  <a href="inara-login.html" class="back-link">← Back to log in</a>
+</nav>
+
+<!-- CARD -->
+<div class="card-wrap">
+
+  <!-- STEP DOTS -->
+  <div class="steps">
+    <div class="step-dot active" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+    <div class="step-dot" id="dot3"></div>
+  </div>
+
+  <!-- STEP 1 — EMAIL -->
+  <div class="panel active" id="panel1">
+    <div class="page-icon" style="background:var(--coral-light);" id="icon1">🔑</div>
+    <h1 class="page-title">Forgot your password?</h1>
+    <p class="page-desc">No problem. Enter your email and we'll send you a 6-digit code to reset it.</p>
+
+    <div class="field">
+      <label for="email">Email address</label>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+      <span class="field-error" id="email-err">Please enter a valid email address</span>
+    </div>
+
+    <button class="btn-primary" onclick="sendCode()">Send reset code →</button>
+    <a href="inara-login.html" class="btn-ghost">Back to log in</a>
+
+    <div class="security-note">
+      <span>🔒</span>
+      <p>For security, the code expires in 10 minutes and can only be used once.</p>
+    </div>
+  </div>
+
+  <!-- STEP 2 — OTP -->
+  <div class="panel" id="panel2">
+    <div class="page-icon" style="background:var(--sunshine-light);" id="icon2">✉️</div>
+    <h1 class="page-title">Enter the code</h1>
+    <p class="page-desc">We sent a 6-digit code to <strong id="email-display"></strong>. It expires in <span class="resend-count" id="timer">10:00</span>.</p>
+
+    <div class="otp-row">
+      <input class="otp-input" id="otp0" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*"/>
+      <input class="otp-input" id="otp1" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*"/>
+      <input class="otp-input" id="otp2" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*"/>
+      <input class="otp-input" id="otp3" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*"/>
+      <input class="otp-input" id="otp4" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*"/>
+      <input class="otp-input" id="otp5" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]*"/>
+    </div>
+
+    <div class="otp-error" id="otp-err">Incorrect code. Please try again.</div>
+
+    <button class="btn-primary" onclick="verifyCode()">Verify code →</button>
+
+    <div class="resend-row">
+      Didn't get it?
+      <button class="resend-btn" id="resendBtn" onclick="resendCode()" disabled>
+        Resend code
+      </button>
+      <span id="resend-timer"></span>
+    </div>
+  </div>
+
+  <!-- STEP 3 — NEW PASSWORD -->
+  <div class="panel" id="panel3">
+    <div class="page-icon" style="background:var(--lavender-light);">🛡️</div>
+    <h1 class="page-title">Set a new password</h1>
+    <p class="page-desc">Choose a strong password you haven't used before.</p>
+
+    <div class="field">
+      <label for="newpw">New password</label>
+      <div class="pw-wrap">
+        <input type="password" id="newpw" placeholder="Min. 8 characters" oninput="checkStrength(this.value)"/>
+        <button type="button" class="pw-toggle" onclick="togglePw('newpw','toggle1')">👁</button>
+      </div>
+      <div class="pw-bars">
+        <div class="pw-bar" id="bar1"></div>
+        <div class="pw-bar" id="bar2"></div>
+        <div class="pw-bar" id="bar3"></div>
+        <div class="pw-bar" id="bar4"></div>
+      </div>
+      <span class="pw-strength-label" id="pw-label"></span>
+      <span class="field-error" id="newpw-err">Password must be at least 8 characters</span>
+    </div>
+
+    <div class="field">
+      <label for="confirmpw">Confirm password</label>
+      <div class="pw-wrap">
+        <input type="password" id="confirmpw" placeholder="Repeat your new password"/>
+        <button type="button" class="pw-toggle" onclick="togglePw('confirmpw','toggle2')">👁</button>
+      </div>
+      <span class="field-error" id="confirmpw-err">Passwords do not match</span>
+    </div>
+
+    <button class="btn-primary" onclick="resetPassword()">Reset password →</button>
+  </div>
+
+  <!-- STEP 4 — SUCCESS -->
+  <div class="panel" id="panel4">
+    <div class="success-ring">✅</div>
+    <h1 class="page-title">Password reset!</h1>
+    <p class="page-desc">Your password has been updated. You can now log in with your new password.</p>
+    <a href="inara-login.html" class="btn-primary" style="display:block;text-align:center;text-decoration:none;padding:15px;">Go to log in →</a>
+  </div>
+
+</div>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function a(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(a); })();
+document.querySelectorAll('a,button,input').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='48px'; ring.style.height='48px'; ring.style.opacity='.7'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.opacity='.4'; });
+});
+
+// Step navigation
+function goTo(step) {
+  document.querySelectorAll('.panel').forEach((p,i) => {
+    p.classList.toggle('active', i === step - 1);
+  });
+  document.querySelectorAll('.step-dot').forEach((d,i) => {
+    d.classList.remove('active','done');
+    if(i === step - 1) d.classList.add('active');
+    else if(i < step - 1) d.classList.add('done');
+  });
+}
+
+// Step 1 — Send code
+function sendCode() {
+  const email = document.getElementById('email');
+  const emailErr = document.getElementById('email-err');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)){
+    email.classList.add('error'); emailErr.classList.add('show'); return;
+  }
+  email.classList.remove('error'); emailErr.classList.remove('show');
+  document.getElementById('email-display').textContent = email.value;
+  goTo(2);
+  startTimer();
+  startResendCooldown();
+}
+
+// Timer countdown
+let timerInt;
+function startTimer() {
+  let secs = 600;
+  clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    secs--;
+    const m = Math.floor(secs/60);
+    const s = secs % 60;
+    document.getElementById('timer').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    if(secs <= 0) clearInterval(timerInt);
+  }, 1000);
+}
+
+// Resend cooldown
+function startResendCooldown() {
+  let secs = 30;
+  const btn = document.getElementById('resendBtn');
+  const rt = document.getElementById('resend-timer');
+  btn.disabled = true;
+  rt.textContent = ` (${secs}s)`;
+  const i = setInterval(() => {
+    secs--;
+    rt.textContent = secs > 0 ? ` (${secs}s)` : '';
+    if(secs <= 0){ clearInterval(i); btn.disabled = false; }
+  }, 1000);
+}
+
+function resendCode() {
+  startResendCooldown();
+  startTimer();
+}
+
+// OTP inputs — auto advance
+const otpInputs = Array.from({length:6},(_,i)=>document.getElementById('otp'+i));
+otpInputs.forEach((input,i) => {
+  input.addEventListener('input', e => {
+    const val = e.target.value.replace(/\D/g,'');
+    e.target.value = val;
+    if(val) { e.target.classList.add('filled'); if(i<5) otpInputs[i+1].focus(); }
+    else e.target.classList.remove('filled');
+  });
+  input.addEventListener('keydown', e => {
+    if(e.key==='Backspace' && !input.value && i>0) otpInputs[i-1].focus();
+  });
+  input.addEventListener('paste', e => {
+    e.preventDefault();
+    const paste = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'');
+    paste.split('').slice(0,6).forEach((ch,j)=>{
+      if(otpInputs[j]){ otpInputs[j].value=ch; otpInputs[j].classList.add('filled'); }
+    });
+  });
+});
+
+// Step 2 — Verify code
+function verifyCode() {
+  const code = otpInputs.map(i=>i.value).join('');
+  const err = document.getElementById('otp-err');
+  if(code.length < 6){
+    otpInputs.forEach(i=>i.classList.add('error'));
+    err.classList.add('show'); return;
+  }
+  // Demo: any 6 digits pass
+  otpInputs.forEach(i=>i.classList.remove('error'));
+  err.classList.remove('show');
+  clearInterval(timerInt);
+  goTo(3);
+}
+
+// Password strength
+function checkStrength(val) {
+  const bars = ['bar1','bar2','bar3','bar4'].map(id=>document.getElementById(id));
+  const label = document.getElementById('pw-label');
+  bars.forEach(b=>{ b.className='pw-bar'; });
+  if(!val){ label.textContent=''; return; }
+  let score=0;
+  if(val.length>=8) score++;
+  if(/[A-Z]/.test(val)) score++;
+  if(/[0-9]/.test(val)) score++;
+  if(/[^A-Za-z0-9]/.test(val)) score++;
+  const cls=['weak','fair','good','strong'];
+  const labels=['Weak','Fair','Good','Strong'];
+  const colors=['var(--error)','var(--sunshine)','var(--sky)','var(--mint)'];
+  for(let i=0;i<score;i++) bars[i].classList.add(cls[score-1]);
+  label.textContent=labels[score-1]||'';
+  label.style.color=colors[score-1]||'';
+}
+
+// Toggle password visibility
+const pwStates = {};
+function togglePw(inputId, btnId) {
+  pwStates[inputId] = !pwStates[inputId];
+  const input = document.getElementById(inputId);
+  input.type = pwStates[inputId] ? 'text' : 'password';
+}
+
+// Step 3 — Reset password
+function resetPassword() {
+  const np = document.getElementById('newpw');
+  const cp = document.getElementById('confirmpw');
+  const npErr = document.getElementById('newpw-err');
+  const cpErr = document.getElementById('confirmpw-err');
+  let ok = true;
+  if(np.value.length < 8){ np.classList.add('error'); npErr.classList.add('show'); ok=false; }
+  else { np.classList.remove('error'); npErr.classList.remove('show'); }
+  if(np.value !== cp.value){ cp.classList.add('error'); cpErr.classList.add('show'); ok=false; }
+  else { cp.classList.remove('error'); cpErr.classList.remove('show'); }
+  if(!ok) return;
+  goTo(4);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inara — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #FFF8F0;
+  --bg2: #FFF2E6;
+  --surface: #FFFFFF;
+  --border: #ede8e0;
+  --coral: #FF8A70;
+  --coral-light: rgba(255,138,112,0.10);
+  --coral-mid: rgba(255,138,112,0.20);
+  --sky: #72C3F5;
+  --sky-light: rgba(114,195,245,0.12);
+  --mint: #7DE8C8;
+  --mint-light: rgba(125,232,200,0.12);
+  --sunshine: #FFD166;
+  --sunshine-light: rgba(255,209,102,0.12);
+  --lavender: #C4A8FF;
+  --lavender-light: rgba(196,168,255,0.12);
+  --navy: #2d2d3a;
+  --muted: #a0a0b0;
+  --muted2: #c8c4be;
+  --sidebar-w: 240px;
+  --font-display: 'Nunito', sans-serif;
+  --font-body: 'Nunito Sans', sans-serif;
+  --radius-card: 20px;
+  --radius-btn: 100px;
+  --radius-sm: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--navy);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* CURSOR */
+.cursor { width: 10px; height: 10px; background: var(--coral); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .18s, height .18s; }
+.cursor-ring { width: 32px; height: 32px; border: 1.5px solid var(--coral); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); opacity: 0.4; transition: width .2s, height .2s, opacity .2s; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 200;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  display: flex; align-items: center; gap: 9px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 20px;
+  color: var(--navy); letter-spacing: -0.5px;
+  padding: 4px 8px;
+  margin-bottom: 28px;
+}
+
+.sidebar-section {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted2); padding: 0 8px;
+  margin-bottom: 6px; margin-top: 20px;
+}
+.sidebar-section:first-of-type { margin-top: 0; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px; font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all .18s;
+  cursor: none;
+  margin-bottom: 2px;
+  position: relative;
+}
+.nav-item:hover { background: var(--bg); color: var(--navy); }
+.nav-item.active { background: var(--coral-light); color: var(--coral); }
+.nav-item .icon { font-size: 17px; width: 22px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--coral);
+  color: #fff;
+  font-size: 10px; font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 100px;
+  min-width: 18px; text-align: center;
+}
+.nav-badge.mint { background: var(--mint); color: var(--navy); }
+
+.sidebar-divider { height: 1px; background: var(--border); margin: 16px 8px; }
+
+/* USER SECTION */
+.sidebar-user {
+  margin-top: auto;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 14px;
+  display: flex; align-items: center; gap: 10px;
+  cursor: none;
+}
+.user-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--coral), var(--sunshine));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 14px; color: #fff;
+  flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-plan {
+  display: inline-flex; align-items: center;
+  background: var(--coral-light);
+  color: var(--coral);
+  font-size: 10px; font-weight: 700;
+  padding: 1px 7px; border-radius: 100px;
+  margin-top: 2px;
+}
+.user-menu-btn { background: none; border: none; cursor: none; color: var(--muted); font-size: 16px; transition: color .2s; }
+.user-menu-btn:hover { color: var(--navy); }
+
+/* MAIN */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 36px;
+  display: flex; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-search {
+  flex: 1; max-width: 360px;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
+  padding: 9px 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.topbar-search:focus-within { border-color: var(--coral); box-shadow: 0 0 0 3px var(--coral-light); }
+.topbar-search input {
+  background: none; border: none; outline: none;
+  font-family: var(--font-body);
+  font-size: 13px; color: var(--navy); flex: 1; cursor: none;
+}
+.topbar-search input::placeholder { color: var(--muted); }
+.topbar-search span { color: var(--muted); font-size: 15px; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: none;
+  transition: all .18s; position: relative;
+}
+.icon-btn:hover { border-color: var(--muted2); background: var(--bg2); }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  background: var(--coral); border-radius: 50%;
+  border: 1.5px solid var(--surface);
+}
+
+.btn {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 13px;
+  padding: 9px 20px;
+  border-radius: var(--radius-btn);
+  border: none; cursor: none;
+  transition: all .2s;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-primary { background: var(--coral); color: #fff; }
+.btn-primary:hover { background: #ff7255; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255,138,112,0.3); }
+
+/* CONTENT */
+.content { padding: 36px; flex: 1; }
+
+/* GREETING */
+.greeting-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 32px; gap: 16px; flex-wrap: wrap;
+}
+.greeting h1 {
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 28px;
+  letter-spacing: -0.8px; color: var(--navy);
+  margin-bottom: 4px;
+}
+.greeting p { font-size: 14px; color: var(--muted); }
+
+/* STATS CARDS */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 22px 24px;
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+.stat-icon {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; margin-bottom: 14px;
+}
+.stat-val {
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 28px;
+  letter-spacing: -1px; color: var(--navy);
+  margin-bottom: 2px;
+}
+.stat-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 10px; }
+.stat-change {
+  font-size: 11px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: 100px;
+}
+.stat-change.up { background: var(--mint-light); color: #2aa882; }
+.stat-change.neutral { background: var(--bg); color: var(--muted); }
+
+/* GRID LAYOUT */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+}
+
+/* SECTION HEADER */
+.section-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-hd h2 {
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 17px;
+  letter-spacing: -0.3px; color: var(--navy);
+}
+.section-hd a {
+  font-size: 12px; font-weight: 700;
+  color: var(--coral); text-decoration: none;
+}
+.section-hd a:hover { text-decoration: underline; }
+
+/* GAMES LIST */
+.games-list { display: flex; flex-direction: column; gap: 10px; }
+.game-row {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 16px;
+  transition: all .18s; cursor: none;
+}
+.game-row:hover { border-color: var(--coral-mid); box-shadow: 0 4px 16px rgba(0,0,0,0.04); transform: translateX(3px); }
+.game-thumb {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 21px; flex-shrink: 0;
+}
+.game-info { flex: 1; min-width: 0; }
+.game-name {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 15px;
+  color: var(--navy); margin-bottom: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.game-meta { font-size: 12px; color: var(--muted); }
+.game-meta span { margin-right: 12px; }
+.game-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.status-pill {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 10px; border-radius: 100px;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.pill-live { background: var(--mint-light); color: #2aa882; border: 1px solid rgba(125,232,200,0.3); }
+.pill-draft { background: var(--sunshine-light); color: #c4963a; border: 1px solid rgba(255,209,102,0.3); }
+.pill-ended { background: var(--bg2); color: var(--muted); border: 1px solid var(--border); }
+.game-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; cursor: none;
+  transition: all .18s;
+}
+.game-btn:hover { background: var(--coral-light); border-color: var(--coral-mid); }
+
+/* CREATE GAME CARD */
+.create-card {
+  background: linear-gradient(135deg, var(--coral), #ff7255);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  color: #fff;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  transition: transform .2s, box-shadow .2s;
+}
+.create-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(255,138,112,0.35); }
+.create-card-blob {
+  position: absolute;
+  width: 120px; height: 120px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 50%;
+  top: -30px; right: -30px;
+}
+.create-card-blob2 {
+  position: absolute;
+  width: 80px; height: 80px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 50%;
+  bottom: -20px; left: 20px;
+}
+.create-card h3 {
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 17px;
+  margin-bottom: 6px; position: relative;
+}
+.create-card p { font-size: 13px; opacity: 0.8; margin-bottom: 18px; position: relative; line-height: 1.5; }
+.btn-white-sm {
+  background: #fff; color: var(--coral);
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 13px;
+  padding: 9px 20px; border-radius: 100px;
+  border: none; cursor: none;
+  transition: all .2s; position: relative;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-white-sm:hover { background: var(--bg); transform: translateY(-1px); }
+
+/* QUICK ACTIONS */
+.quick-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.qa-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  cursor: none;
+  transition: all .18s;
+  text-decoration: none;
+}
+.qa-item:hover { border-color: var(--coral-mid); background: var(--bg); transform: translateX(3px); }
+.qa-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.qa-text { flex: 1; }
+.qa-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 1px; }
+.qa-sub { font-size: 11px; color: var(--muted); }
+.qa-arrow { font-size: 14px; color: var(--muted2); }
+
+/* ACTIVITY FEED */
+.activity-feed { display: flex; flex-direction: column; gap: 0; }
+.activity-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0; margin-top: 2px;
+}
+.activity-body { flex: 1; }
+.activity-text { font-size: 13px; color: var(--navy); line-height: 1.4; margin-bottom: 3px; font-weight: 500; }
+.activity-text strong { font-weight: 700; }
+.activity-time { font-size: 11px; color: var(--muted); }
+
+/* UPGRADE BANNER */
+.upgrade-banner {
+  background: var(--navy);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 14px;
+}
+.upgrade-icon { font-size: 24px; flex-shrink: 0; }
+.upgrade-text { flex: 1; }
+.upgrade-text h4 { font-family: var(--font-display); font-weight: 800; font-size: 14px; color: #fff; margin-bottom: 3px; }
+.upgrade-text p { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.4; }
+.btn-upgrade {
+  background: var(--sunshine);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 100px; border: none;
+  cursor: none; transition: all .2s;
+  white-space: nowrap; flex-shrink: 0;
+}
+.btn-upgrade:hover { background: #ffe080; transform: translateY(-1px); }
+
+/* EMPTY STATE */
+.empty-state {
+  background: var(--surface);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-card);
+  padding: 40px;
+  text-align: center;
+  display: none;
+}
+.empty-state .e-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state h3 { font-family: var(--font-display); font-weight: 800; font-size: 17px; color: var(--navy); margin-bottom: 6px; }
+.empty-state p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* TOOLTIP */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy); color: #fff;
+  font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 6px;
+  white-space: nowrap; pointer-events: none; z-index: 999;
+}
+
+@media (max-width: 1100px) {
+  .dash-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .sidebar { transform: translateX(-100%); }
+  .main { margin-left: 0; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .content { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="inara-landing.html" class="sidebar-logo">
+    <svg width="22" height="28" viewBox="0 0 48 60" fill="none">
+      <path d="M24 14 C13 14 6 21 6 30 C6 37 10 43 17 46 L17 52 C17 54 19 56 21 56 L27 56 C29 56 31 54 31 52 L31 46 C38 43 42 37 42 30 C42 21 35 14 24 14Z" fill="#FFD166"/>
+      <line x1="18" y1="57" x2="30" y2="57" stroke="#FF8A70" stroke-width="3" stroke-linecap="round"/>
+      <line x1="24" y1="8" x2="24" y2="0" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/>
+      <line x1="3" y1="30" x2="-4" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="45" y1="30" x2="52" y2="30" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="9" y1="15" x2="4" y2="10" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+      <line x1="39" y1="15" x2="44" y2="10" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    inara
+  </a>
+
+  <div class="sidebar-section">Main</div>
+  <a href="#" class="nav-item active"><span class="icon">🏠</span> Dashboard</a>
+  <a href="inara-builder.html" class="nav-item"><span class="icon">🎮</span> My Games <span class="nav-badge">3</span></a>
+  <a href="inara-templates.html" class="nav-item"><span class="icon">🎨</span> Templates</a>
+  <a href="inara-ai.html" class="nav-item"><span class="icon">🤖</span> AI Builder</a>
+
+  <div class="sidebar-section">Hosting</div>
+  <a href="inara-host.html" class="nav-item"><span class="icon">▶️</span> Live Games <span class="nav-badge mint">1</span></a>
+  <a href="inara-dashboard.html" class="nav-item"><span class="icon">📊</span> Analytics</a>
+  <a href="inara-dashboard.html" class="nav-item"><span class="icon">🏆</span> Leaderboards</a>
+
+  <div class="sidebar-section">Account</div>
+  <a href="inara-dashboard.html" class="nav-item"><span class="icon">⚙️</span> Settings</a>
+  <a href="inara-billing.html" class="nav-item"><span class="icon">💳</span> Billing</a>
+  <a href="inara-b2b.html" class="nav-item"><span class="icon">🌍</span> B2B / Teams</a>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">S</div>
+    <div class="user-info">
+      <div class="user-name">Sarah Kim</div>
+      <div class="user-plan">Free plan</div>
+    </div>
+    <a href="inara-login.html" class="user-menu-btn" data-tip="Log out" style="text-decoration:none;">⇥</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Search games, templates..."/>
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn" data-tip="Notifications">
+        🔔
+        <div class="notif-dot"></div>
+      </div>
+      <div class="icon-btn" data-tip="Help">❓</div>
+      <a href="inara-builder.html" class="btn btn-primary">+ New game</a>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- GREETING -->
+    <div class="greeting-row reveal">
+      <div class="greeting">
+        <h1>Good morning, Sarah 👋</h1>
+        <p>Here's what's happening with your games today.</p>
+      </div>
+      <a href="inara-builder.html" class="btn btn-primary" style="flex-shrink:0;">+ New game</a>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row reveal">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--coral-light);">🎮</div>
+        <div class="stat-val">3</div>
+        <div class="stat-label">Total games</div>
+        <span class="stat-change up">↑ +1 this week</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--sky-light);">👥</div>
+        <div class="stat-val">147</div>
+        <div class="stat-label">Total players</div>
+        <span class="stat-change up">↑ +24 this week</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--mint-light);">▶️</div>
+        <div class="stat-val">47</div>
+        <div class="stat-label">Game sessions</div>
+        <span class="stat-change up">↑ +8 this week</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--sunshine-light);">⭐</div>
+        <div class="stat-val">96%</div>
+        <div class="stat-label">Avg. completion</div>
+        <span class="stat-change neutral">— Stable</span>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="dash-grid">
+
+      <!-- LEFT -->
+      <div>
+        <!-- MY GAMES -->
+        <div class="section-hd reveal">
+          <h2>My games</h2>
+          <a href="#">View all →</a>
+        </div>
+        <div class="games-list reveal">
+          <div class="game-row">
+            <div class="game-thumb" style="background:var(--coral-light);">🎯</div>
+            <div class="game-info">
+              <div class="game-name">World Geography Quiz</div>
+              <div class="game-meta">
+                <span>10 questions</span>
+                <span>24 players</span>
+                <span>Multiple choice</span>
+              </div>
+            </div>
+            <div class="game-actions">
+              <span class="status-pill pill-live">Live</span>
+              <div class="game-btn" data-tip="Edit">✏️</div>
+              <div class="game-btn" data-tip="Host">▶️</div>
+              <div class="game-btn" data-tip="More">⋯</div>
+            </div>
+          </div>
+          <div class="game-row">
+            <div class="game-thumb" style="background:var(--sky-light);">🔬</div>
+            <div class="game-info">
+              <div class="game-name">Science Trivia — Team A</div>
+              <div class="game-meta">
+                <span>15 questions</span>
+                <span>8 players</span>
+                <span>Mixed formats</span>
+              </div>
+            </div>
+            <div class="game-actions">
+              <span class="status-pill pill-draft">Draft</span>
+              <div class="game-btn" data-tip="Edit">✏️</div>
+              <div class="game-btn" data-tip="Host">▶️</div>
+              <div class="game-btn" data-tip="More">⋯</div>
+            </div>
+          </div>
+          <div class="game-row">
+            <div class="game-thumb" style="background:var(--lavender-light);">🎬</div>
+            <div class="game-info">
+              <div class="game-name">Movie Night Trivia</div>
+              <div class="game-meta">
+                <span>12 questions</span>
+                <span>47 plays</span>
+                <span>True/False + MCQ</span>
+              </div>
+            </div>
+            <div class="game-actions">
+              <span class="status-pill pill-ended">Ended</span>
+              <div class="game-btn" data-tip="Edit">✏️</div>
+              <div class="game-btn" data-tip="Host">▶️</div>
+              <div class="game-btn" data-tip="More">⋯</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT ACTIVITY -->
+        <div class="section-hd reveal" style="margin-top:28px;">
+          <h2>Recent activity</h2>
+          <a href="#">View all →</a>
+        </div>
+        <div class="activity-feed reveal" style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-card);padding:4px 20px;">
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--mint-light);">🏆</div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>Marcus T.</strong> scored 9,400 pts in World Geography Quiz</div>
+              <div class="activity-time">2 minutes ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--sky-light);">👥</div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>14 new players</strong> joined World Geography Quiz</div>
+              <div class="activity-time">18 minutes ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--coral-light);">🎮</div>
+            <div class="activity-body">
+              <div class="activity-text">You created <strong>Science Trivia — Team A</strong></div>
+              <div class="activity-time">2 hours ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--sunshine-light);">⭐</div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>Movie Night Trivia</strong> reached 47 total plays</div>
+              <div class="activity-time">Yesterday</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div>
+        <!-- CREATE CARD -->
+        <div class="create-card reveal" onclick="">
+          <div class="create-card-blob"></div>
+          <div class="create-card-blob2"></div>
+          <h3>✨ Build a new game</h3>
+          <p>Start from a template or let AI generate questions for you instantly.</p>
+          <button class="btn-white-sm">Start building →</button>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="section-hd reveal">
+          <h2>Quick actions</h2>
+        </div>
+        <div class="quick-actions reveal">
+          <a href="inara-templates.html" class="qa-item">
+            <div class="qa-icon" style="background:var(--lavender-light);">🎨</div>
+            <div class="qa-text">
+              <div class="qa-title">Browse templates</div>
+              <div class="qa-sub">100+ ready-made games</div>
+            </div>
+            <span class="qa-arrow">→</span>
+          </a>
+          <a href="inara-ai.html" class="qa-item">
+            <div class="qa-icon" style="background:var(--sky-light);">🤖</div>
+            <div class="qa-text">
+              <div class="qa-title">AI question generator</div>
+              <div class="qa-sub">Type a topic, get a quiz</div>
+            </div>
+            <span class="qa-arrow">→</span>
+          </a>
+          <a href="inara-host.html" class="qa-item">
+            <div class="qa-icon" style="background:var(--mint-light);">▶️</div>
+            <div class="qa-text">
+              <div class="qa-title">Host a live game</div>
+              <div class="qa-sub">Get a room code instantly</div>
+            </div>
+            <span class="qa-arrow">→</span>
+          </a>
+          <a href="#" class="qa-item">
+            <div class="qa-icon" style="background:var(--sunshine-light);">📊</div>
+            <div class="qa-text">
+              <div class="qa-title">View analytics</div>
+              <div class="qa-sub">Scores, plays, completion</div>
+            </div>
+            <span class="qa-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- UPGRADE BANNER -->
+        <div class="upgrade-banner reveal">
+          <span class="upgrade-icon">⚡</span>
+          <div class="upgrade-text">
+            <h4>Upgrade to Pro</h4>
+            <p>Unlock AI questions, 200 players, custom branding and more.</p>
+          </div>
+          <button class="btn-upgrade">Upgrade</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function a(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(a); })();
+document.querySelectorAll('a,button,input,.game-row,.qa-item,.stat-card,.create-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='48px'; ring.style.height='48px'; ring.style.opacity='.7'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.opacity='.4'; });
+});
+
+// Scroll reveal
+document.querySelectorAll('.reveal').forEach(el=>{
+  new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.08}).observe(el);
+});
+
+// Active nav — highlight current item without blocking navigation
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', function(){
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+  function comingSoon() {
+    const t = document.createElement('div');
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2d2d3a;color:#fff;font-family:Nunito,sans-serif;font-weight:700;font-size:13px;padding:12px 24px;border-radius:100px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:9999;';
+    t.textContent = '🚧 Coming soon — we are building this!';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+</script>
+
+<script>
+// ── Load user session ──
+(function() {
+  const user = JSON.parse(localStorage.getItem('inara_user') || 'null');
+  if (!user) return;
+
+  const nameEl = document.querySelector('.user-name');
+  const planEl = document.querySelector('.user-plan');
+  const avatarEl = document.querySelector('.user-avatar');
+
+  if (nameEl) nameEl.textContent = user.name || 'User';
+  if (avatarEl) avatarEl.textContent = user.avatar || user.name?.[0]?.toUpperCase() || 'U';
+
+  if (planEl) {
+    const planLabels = { free: 'Free plan', pro: 'Pro plan', business: 'Business plan' };
+    planEl.textContent = planLabels[user.plan] || 'Free plan';
+    if (user.plan === 'business') {
+      planEl.style.background = 'rgba(255,209,102,0.15)';
+      planEl.style.color = '#c4963a';
+    } else if (user.plan === 'pro') {
+      planEl.style.background = 'rgba(114,195,245,0.15)';
+      planEl.style.color = '#3a8fd4';
+    }
+  }
+
+  // Show/hide upgrade banner based on plan
+  const upgradeBanner = document.querySelector('.upgrade-banner');
+  if (upgradeBanner && (user.plan === 'pro' || user.plan === 'business')) {
+    upgradeBanner.style.display = 'none';
+  }
+})();
+</script>
+
+</body>
+</html>
